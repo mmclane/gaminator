@@ -2,8 +2,8 @@
 
 One Discord bot that hosts several server games. Each game has its own slash commands, keeps
 its own tables, and can run **once at a time per server**: a server can have one Assassin game,
-one Imposter game, one Most Likely To game, one Fifty-Fifty game, one Spectrum game and one
-Headlines game going at the same time, but never two of the same game.
+one Imposter game, one Most Likely To game, one Fifty-Fifty game, one Spectrum game, one
+Headlines game and one Zingers game going at the same time, but never two of the same game.
 
 | Game | Commands | State |
 |---|---|---|
@@ -13,11 +13,12 @@ Headlines game going at the same time, but never two of the same game.
 | **Fifty-Fifty** | `/gaminator fiftyfifty …` (anyone can host) | Playable |
 | **Spectrum** | `/gaminator spectrum …` (anyone can host) | Playable |
 | **Headlines** | `/gaminator headlines …` (anyone can host) | Playable |
+| **Zingers** | `/gaminator zingers …` (anyone can host) | Playable |
 
 Server-wide settings shared by every game live under `/gaminator-admin`. `/gaminator` is for
 everyone: `/gaminator games` lists the games members can start, `/gaminator mostlikely` holds
 Most Likely To, `/gaminator fiftyfifty` holds Fifty-Fifty, `/gaminator spectrum` holds
-Spectrum, and `/gaminator headlines` holds Headlines.
+Spectrum, `/gaminator headlines` holds Headlines, and `/gaminator zingers` holds Zingers.
 
 ## 1. Create the Discord application
 
@@ -771,6 +772,150 @@ rounds uses 60 questions, so the built-in deck never repeats one.
 runs per server at a time, so a lobby nobody starts blocks new games until its host or an admin
 ends it.
 
+## 10. Zingers
+
+Everyone gets the same prompt, such as "A terrible name for a boat", and writes the funniest
+answer they can. The answers are then listed without names and the group votes for the
+funniest one. No player names are shown until the result. Any member can host a game; there is
+no organizer group.
+
+### The lobby card
+
+`/gaminator zingers create` posts a card in the channel where you ran it, and the game is
+played there. The card shows the host, the players in join order, and how many more are needed
+to start (3 by default). It has four buttons:
+
+- **Join** and **Leave** do the same as `/gaminator zingers join` and `leave`.
+- **Rules** shows you the rules privately.
+- **Start** works for the host or a game admin and plays 5 rounds with mixed prompts, some of
+  them NSFW. For a different game, run `/gaminator zingers start rounds:<1-10> clean:true`.
+  Both options can be left out.
+
+Once the game starts, Start disappears and the other buttons keep working, and the card says
+which prompts the game uses. When the game ends, the card shows it finished and the buttons
+are removed. The buttons survive a bot restart.
+
+### How a round plays
+
+Nobody is pinged, on any message of this game. Each step's message says which step it is
+("step 1 of 2, answer") and what to do.
+
+**Step 1 of 2: answer.** The bot posts the prompt with an **Answer** button. Everyone gets the
+same prompt. Press the button and write your answer in the form, up to 100 characters. You can
+press Answer again to change your answer until the step closes. The message shows how many
+answers are in. Answering closes when everyone has answered or after 90 seconds, whichever
+comes first.
+
+**Step 2 of 2: vote.** The bot posts the answers as a numbered list in a random order, with no
+names. Links in answers show no preview. Then it posts a short message with a **Vote** button,
+and the vote's timer starts. Press Vote and the bot answers you privately with a menu of the
+answers. Your own answer is not on your menu. Pick the funniest. Votes stay hidden until the
+result, and you can pick again to change yours until the vote closes. The message shows how
+many votes are in. The vote closes when everyone who can vote has voted or after 60 seconds.
+
+**The result.** The bot posts every answer with who wrote it and its votes, most votes first.
+This is the first time any name is shown. While rounds remain it adds the running totals and
+starts the next round.
+
+**One answer or none.** A round with only one answer shows that answer without a name, skips
+the vote and scores nothing. A round with no answers is over at once.
+
+A form you opened before a bot restart can still be submitted after it. The Vote button and a
+menu you opened before a restart keep working too. After the last round the bot posts a recap
+with the winner and the top zinger of the game.
+
+### Scoring
+
+Each vote for an answer is 1 point for the player who wrote it. An answer with 4 votes gives
+its author 4 points. An answer with no votes scores nothing.
+
+The most points at the end wins. Players who tie at the top each win, and nobody wins a game
+where nobody scored. Scores are worked out from the stored votes each time, so the recap and
+the leaderboard always agree. Prompts, answers and votes are not written to the log.
+
+### Clean and NSFW prompts
+
+Each prompt in the deck is marked clean or NSFW. A game plays one of two ways, in any channel:
+
+- **Mixed** deals from the whole deck, so some prompts are NSFW. This is what the Start button
+  and a plain `/gaminator zingers start` play.
+- **Clean** deals only clean prompts. The host or an admin picks it with
+  `/gaminator zingers start clean:true`.
+
+The choice is made when the game starts and holds for the whole game, also after a bot
+restart. The lobby card, `status` and `rules` say which one a running game uses. The bot does
+not check what players write in their answers. When the server has an announce channel other
+than the game channel, the copy of the recap posted there shows only the winner and the
+points: no prompt, no answer and no top zinger.
+
+### Joining and leaving
+
+Players can join and leave at any time, from 3 up to 12 players.
+
+- Join during a round and you are in from the next round. The buttons of the current round
+  tell you so privately.
+- Leave and your answers and votes so far still count. Your answer is still listed and voted
+  on, and it still scores for you, with your name in the result.
+- A step closes at once if everyone still in has done their part.
+- If the host leaves, the longest-joined player becomes the host. A lobby with nobody left is
+  cancelled.
+- A running game ends with the recap when fewer than 3 players are left.
+
+A game also ends early after a round in which nobody answered or nobody voted, and after two
+rounds in a row with only one answer, so a forgotten game stops by itself. One player who is
+away does not count against the game. If the host or an admin ends the game during a vote, the
+bot posts that round's result before the recap. A round ended while it was being answered
+scores nothing.
+
+### Leaderboard
+
+`/gaminator zingers leaderboard` posts the all-time standings for the server: games won,
+points, and games played. It shows the top 10, plus your own row if you rank lower. The bot
+also posts the top 10 in the game channel when a game ends.
+`/gaminator zingers leaderboard member:@someone` shows the same three numbers for one member.
+
+- Only finished games count. A game ended early still counts for the rounds that were voted on.
+- You have played a game if you were in at least one round that reached its vote result. A
+  game ended during its first round counts for nobody.
+
+### Prompts and timing
+
+The built-in deck of 300 prompts, 189 clean and 111 NSFW, is in
+[`src/gaminator/games/zingers/prompts.yaml`](src/gaminator/games/zingers/prompts.yaml):
+
+```yaml
+prompts:
+  - "A terrible name for a boat"
+  - {text: "The worst thing to whisper on a first date", nsfw: true}
+```
+
+An entry is a plain string for a clean prompt, or `{text: "...", nsfw: true}` for an NSFW one.
+A prompt is up to 80 characters. Entries that are empty, longer or not in this format are
+skipped with a warning in the log. To use your own prompts, set `ZINGERS_PROMPTS_FILE` to a
+YAML file in this format. A file that can't be read, or has no usable prompts, is ignored and
+the built-in deck is used. A prompt is not repeated within a game unless the deck runs out, so
+a small file of your own can repeat prompts within a game. A clean game with a file that has
+no clean prompts uses a few built-in clean ones.
+`ZINGERS_ANSWER_SECONDS` changes the 90 seconds to answer (minimum 30 seconds), and
+`ZINGERS_VOTE_SECONDS` changes the 60 seconds to vote (minimum 20 seconds).
+
+### Commands
+
+| Command | Who | What it does |
+|---|---|---|
+| `/gaminator zingers create [name]` | anyone | Opens a game in this channel and posts the lobby card. You become the host. |
+| `/gaminator zingers join` | anyone | Joins the game, before or during play. |
+| `/gaminator zingers leave` | players | Leaves the game. |
+| `/gaminator zingers start [rounds] [clean]` | host or admin | Starts the game with 5 rounds and mixed prompts. `rounds:<1-10>` changes the length, `clean:true` deals only clean prompts. |
+| `/gaminator zingers end` | host or admin | Ends the game and posts the recap, or cancels a lobby. |
+| `/gaminator zingers status` | anyone | Shows the players, the current step and what you still owe, privately. It never shows a prompt, an answer or a vote. |
+| `/gaminator zingers rules` | anyone | Shows the rules privately. |
+| `/gaminator zingers leaderboard [member]` | anyone | Posts the all-time standings. |
+
+"Admin" means Manage Server or the role set with `/gaminator-admin admin-role`. Only one game
+runs per server at a time, so a lobby nobody starts blocks new games until its host or an admin
+ends it.
+
 ## Hosting for free on Google Cloud
 
 A Discord bot holds an outbound connection to Discord and receives no web traffic, so
@@ -801,8 +946,9 @@ imposters need three). Most Likely To starts with two and still ends when fewer 
 left. Fifty-Fifty starts with two and ends when fewer than two are left, but each question then
 has one voter and scores 0. Spectrum starts with two and ends when fewer than two are left, and
 each turn then has one guesser. Headlines starts with two and ends when fewer than two are
-left, and each player then writes the headline for the other's answer. Remove the line for real
-play.
+left, and each player then writes the headline for the other's answer. Zingers starts with two
+and ends when fewer than two are left. Each player then votes for the other's answer, and two
+rounds in a row with only one answer end the game. Remove the line for real play.
 
 ## Development
 
@@ -875,6 +1021,16 @@ src/gaminator/
       services/game.py                    text, the lobby card, rounds, the reveal, ending
       forms.py                            the Answer and Write headline buttons, both pop-ups
                                           and their submit handler
+      vote.py                             the Vote button and each player's private menu
+      lobby.py                            the lobby buttons
+      events.py                           the sweep, and the pop-up listener
+    zingers/
+      __init__.py, schema.sql, repo.py, context.py   same shape as headlines
+      commands/                           the /gaminator zingers subgroup
+      prompts.yaml, services/prompts.py   the prompt deck and loader
+      services/rules.py                   step checks, the idle rule, scoring, standings
+      services/game.py                    text, the lobby card, rounds, ending
+      forms.py                            the Answer button, the pop-up and its submit handler
       vote.py                             the Vote button and each player's private menu
       lobby.py                            the lobby buttons
       events.py                           the sweep, and the pop-up listener

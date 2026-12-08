@@ -27,6 +27,9 @@ class Settings:
     headlines_answer_seconds: int
     headlines_write_seconds: int
     headlines_vote_seconds: int
+    zingers_prompts_file: str
+    zingers_answer_seconds: int
+    zingers_vote_seconds: int
     # Testing: lower every game's minimum player count (None = each game's normal minimum)
     min_players: int | None
 
@@ -65,5 +68,8 @@ class Settings:
             headlines_answer_seconds=max(30, int(os.environ.get("HEADLINES_ANSWER_SECONDS", "90"))),
             headlines_write_seconds=max(30, int(os.environ.get("HEADLINES_WRITE_SECONDS", "120"))),
             headlines_vote_seconds=max(20, int(os.environ.get("HEADLINES_VOTE_SECONDS", "60"))),
+            zingers_prompts_file=os.environ.get("ZINGERS_PROMPTS_FILE", "zingers_prompts.yaml"),
+            zingers_answer_seconds=max(30, int(os.environ.get("ZINGERS_ANSWER_SECONDS", "90"))),
+            zingers_vote_seconds=max(20, int(os.environ.get("ZINGERS_VOTE_SECONDS", "60"))),
             min_players=int(os.environ["MIN_PLAYERS"]) if os.environ.get("MIN_PLAYERS") else None,
         )

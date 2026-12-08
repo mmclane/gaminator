@@ -10,6 +10,7 @@ from .headlines import SPEC as HEADLINES
 from .imposter import SPEC as IMPOSTER
 from .mostlikely import SPEC as MOSTLIKELY
 from .spectrum import SPEC as SPECTRUM
+from .zingers import SPEC as ZINGERS
 
 GAMES: tuple[GameSpec, ...] = (
     ASSASSIN,
@@ -18,6 +19,7 @@ GAMES: tuple[GameSpec, ...] = (
     FIFTYFIFTY,
     SPECTRUM,
     HEADLINES,
+    ZINGERS,
 )
 
 

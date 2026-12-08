@@ -1,0 +1,302 @@
+# Prompts for Zingers. A plain string is clean; {text: "...", nsfw: true} is adult. Up to 80 characters each.
+prompts:
+  - "The worst thing to say at a job interview"
+  - "A terrible name for a boat"
+  - "Something you should never do in an elevator"
+  - "A bad name for a dentist's office"
+  - "An unfortunate name for a perfume"
+  - "A hair salon name that would scare customers away"
+  - "A racehorse name that makes the announcer nervous"
+  - "A misleading name for a sandwich shop"
+  - "What you'd call a pet rock with attitude"
+  - "A cruise ship name that should worry the passengers"
+  - "A breakfast cereal no kid would ever beg for"
+  - "A hiking trail name that sounds like a warning"
+  - "A moving company you would never trust with your couch"
+  - "A suspicious name for a family car"
+  - "A yoga pose invented by someone who hates yoga"
+  - "The name of a coffee shop run by owls"
+  - "A day spa named by a plumber"
+  - "A detective agency that never solves anything"
+  - "The name of a retirement home for superheroes"
+  - "A self-help book nobody should read"
+  - "A garden gnome's full legal name"
+  - "A weather app that is always wrong, named honestly"
+  - "A terrible slogan for a gym"
+  - "The bakery slogan that made everyone lose their appetite"
+  - "An airline tagline that makes passengers nervous"
+  - "A slogan for a store that only sells left socks"
+  - "The honest slogan for a cheap hotel"
+  - "A motto for the world's laziest knight"
+  - "A school motto that explains the test scores"
+  - "A slogan for a car wash run by cats"
+  - "The worst gift to bring to a housewarming"
+  - "Advice you should never give a new driver"
+  - "The worst thing to put in a time capsule"
+  - "A dish that should never show up at a potluck"
+  - "The worst way to start a toast"
+  - "Something you'd never engrave on a trophy"
+  - "A question that makes a mime break character"
+  - "The worst way to wake up a dragon"
+  - "The worst thing to find in your shoe"
+  - "A snack nobody wants to smell on a bus"
+  - "The worst message to see written on a cake"
+  - "An announcement you never want to hear on a train"
+  - "The step in a recipe that ruins everything"
+  - "A pancake topping that should be illegal"
+  - "The worst thing to say when meeting your partner's parents"
+  - "Something you should never say to a barber halfway through"
+  - "Something you shouldn't say to a waiter"
+  - "A rule nobody follows at the library"
+  - "Something you should never say to a referee"
+  - "Something you'd never want to hear from a pilot"
+  - "Something you'd never say at a garage sale"
+  - "A lifeguard's least helpful advice"
+  - "A song you'd hate to hear your dentist hum"
+  - "Something you'd never list as a skill on a job application"
+  - "Something a robot would complain about"
+  - "Something a pirate would put on a shopping list"
+  - "Something a ghost would keep in its pockets"
+  - "A vampire's order at a cafe"
+  - "A page from a squirrel's diary"
+  - "A dinosaur's biggest regret"
+  - "Something a knight would post online"
+  - "A postcard from a penguin on vacation"
+  - "The first thing a goat would say if it could talk"
+  - "Something a cloud would worry about"
+  - "What the dog is really thinking during a bath"
+  - "What the snowman is thinking as spring arrives"
+  - "What the toaster is plotting"
+  - "What's really inside the mystery meat"
+  - "What's really inside the junk drawer"
+  - "What's really in the office fridge"
+  - "What's really behind the staff only door"
+  - "What's really at the bottom of the lost and found box"
+  - "What's really inside a teddy bear"
+  - "What the moon does on its day off"
+  - "What your houseplants say about you when you leave"
+  - "What the cat is really doing at 3 a.m."
+  - "Welcome to the museum of ____"
+  - "My grandmother's secret recipe calls for a cup of ____"
+  - "Tonight's weather: cloudy with a chance of ____"
+  - "The wizard's spell went wrong and now everyone is ____"
+  - "Step one of my ten-step skincare routine: ____"
+  - "My superpower is ____, but only on Tuesdays"
+  - "The king has banned ____ for good"
+  - "This year's science fair winner built a ____"
+  - "Doctors now agree: an apple a day keeps ____ away"
+  - "My dog's favorite hobby is ____"
+  - "The secret to a long life is ____"
+  - "The museum gift shop only sells ____"
+  - "Coming soon to theaters: ____, the sequel"
+  - "Nine out of ten dentists recommend ____"
+  - "My autobiography is titled ____"
+  - "The office party got cancelled because of ____"
+  - "The pirate's treasure chest was full of ____"
+  - "The robot uprising began with ____"
+  - "Grandpa's last piece of advice: never trust ____"
+  - "An award nobody wants to win"
+  - "An award you'd give your neighbor"
+  - "A trophy category at the laziness championships"
+  - "The prize for coming last in a pie-eating contest"
+  - "A bad excuse for being late to work"
+  - "Your excuse for the dishes still in the sink"
+  - "An excuse for missing your own birthday party"
+  - "A believable excuse for eating the last cookie"
+  - "A dragon's excuse for burning down the village"
+  - "A sore loser's excuse at family game night"
+  - "The last words of a very confident explorer"
+  - "A thank-you note from a pothole"
+  - "Famous last words before a cannonball dive"
+  - "The last words of a dramatic houseplant"
+  - "A one-star review of the moon"
+  - "A five-star review of a cardboard box"
+  - "A review of the ocean, written by a cat"
+  - "A complaint a mountain would file about hikers"
+  - "A restaurant review written by a seagull"
+  - "A customer review of a haunted house"
+  - "A terrible job for a sloth"
+  - "A sign you've been on hold for too long"
+  - "A sign hung outside a wizard's tower"
+  - "A help wanted ad for a dragon's assistant"
+  - "A label you'd find on a very cheap umbrella"
+  - "A strange law in a tiny kingdom"
+  - "A text from your house sitter that makes you panic"
+  - "A fortune teller's least helpful prediction"
+  - "The lighthouse keeper's strangest visitor"
+  - "The real reason the chicken crossed the road"
+  - "The secret ingredient in grandma's soup"
+  - "The most dramatic way to quit a job"
+  - "The least useful kitchen gadget"
+  - "A product nobody asked for"
+  - "A strange thing to collect"
+  - "An unusual use for a rubber duck"
+  - "A terrible password hint"
+  - "A bad thing to yell at a magic show"
+  - "A tour guide's most worrying fact"
+  - "A bad souvenir from the moon"
+  - "An item a wizard would sell at a yard sale"
+  - "A rule every elevator should have"
+  - "A terrible theme for a wedding"
+  - "A strange item to see in a doctor's waiting room"
+  - "A strange thing to keep in a glove compartment"
+  - "An awkward thing to say to a neighbor at dawn"
+  - "Something to scream on a roller coaster"
+  - "A surprising thing to find in a hotel minibar"
+  - "A dance move named after a household chore"
+  - "A cookbook title for people who can't cook"
+  - "A compliment that sounds like an insult"
+  - "A bedtime story that keeps everyone awake"
+  - "An apology letter from a squeaky floorboard"
+  - "A talent show act that goes badly wrong"
+  - "A superpower that only works at the grocery store"
+  - "A new sport for people who hate moving"
+  - "A board game for people who hate each other"
+  - "A ringtone that would clear a room"
+  - "Something to shout instead of bingo when you win"
+  - "A conspiracy theory about pigeons"
+  - "A tourist attraction in the world's most boring town"
+  - "The first line of a national anthem for cats"
+  - "A fun fact that isn't fun at all"
+  - "The title of a sad song about socks"
+  - "A motivational poster for sloths"
+  - "The tagline for a horror movie about a vacuum cleaner"
+  - "A mystery novel about a missing sandwich"
+  - "A text you'd get from a time traveler"
+  - "A cartoon idea the studio said no to"
+  - "The opening line of a pirate's love letter"
+  - "What the map app says when it finally gives up"
+  - "A complaint letter to the tooth fairy"
+  - "A holiday tradition for a very lazy family"
+  - "The rudest thing a vending machine could say"
+  - "Something you'd overhear at a ghost's book club"
+  - "Why the wedding DJ got fired"
+  - "Why the magician got kicked out of the restaurant"
+  - "The last item on a superhero's to-do list"
+  - "How the dinosaurs really went extinct"
+  - "How the first sandwich was invented"
+  - "A potato chip flavor that should be discontinued"
+  - "A thing to say to make a long meeting even longer"
+  - "A greeting card for a very specific occasion"
+  - "The lamest way to celebrate a lottery win"
+  - "A pickup line that only works at a laundromat"
+  - "A pickup line for someone who just sneezed on you"
+  - "The real reason the date ended before dessert"
+  - "A terrible theme for a speed-dating night"
+  - "An honest reason for swiping left"
+  - "A love language nobody asked for"
+  - "A breakup excuse that's way too honest"
+  - "An angry voicemail from a goose"
+  - "The most creative insult for a slow driver"
+  - "What the chef says about you in the kitchen"
+  - {text: "The worst thing to whisper on a first date", nsfw: true}
+  - {text: "A weird thing to bring on a first date", nsfw: true}
+  - {text: "A dating app bio that guarantees zero matches", nsfw: true}
+  - {text: "Something you should never say the morning after a hookup", nsfw: true}
+  - {text: "A red flag you'd ignore if they were hot enough", nsfw: true}
+  - {text: "Something you should never say to your date's roommate", nsfw: true}
+  - {text: "A dating profile photo caption that says too much", nsfw: true}
+  - {text: "My ideal partner must love ____", nsfw: true}
+  - {text: "A dating app question that ends the chat instantly", nsfw: true}
+  - {text: "The most embarrassing thing to drunk-text your ex", nsfw: true}
+  - {text: "A warning label your ex would stick on you", nsfw: true}
+  - {text: "The worst reply when someone says they love you for the first time", nsfw: true}
+  - {text: "The worst song to have on shuffle during sex", nsfw: true}
+  - {text: "Something you should never say while your partner is undressing", nsfw: true}
+  - {text: "The least sexy thing to say in a sexy voice", nsfw: true}
+  - {text: "Something you shouldn't do with whipped cream at a dinner party", nsfw: true}
+  - {text: "A bad name for an adult store", nsfw: true}
+  - {text: "A lingerie line with a very unsexy name", nsfw: true}
+  - {text: "A lube flavor that should be recalled", nsfw: true}
+  - {text: "What the condom wrapper should warn you about", nsfw: true}
+  - {text: "A terrible name for a nudist resort", nsfw: true}
+  - {text: "The worst thing to say while unhooking a bra", nsfw: true}
+  - {text: "A terrible theme night at a strip club", nsfw: true}
+  - {text: "A stage name for a very nervous stripper", nsfw: true}
+  - {text: "Something you'd find in a swinger's pantry", nsfw: true}
+  - {text: "What your underwear drawer is hiding", nsfw: true}
+  - {text: "The most awkward thing to find in a hotel bed", nsfw: true}
+  - {text: "A sex position named after a kitchen appliance", nsfw: true}
+  - {text: "Something you should never shout during a quickie", nsfw: true}
+  - {text: "What your bed would say about you if it could talk", nsfw: true}
+  - {text: "A dirty-sounding name for a perfectly innocent dish", nsfw: true}
+  - {text: "The worst place to get frisky on vacation", nsfw: true}
+  - {text: "My kink is ____, but only on weekends", nsfw: true}
+  - {text: "A one-star review of a sex toy", nsfw: true}
+  - {text: "One line from a very confusing vibrator manual", nsfw: true}
+  - {text: "A bedroom move that requires a doctor's note", nsfw: true}
+  - {text: "What's hiding in the back of the nightstand", nsfw: true}
+  - {text: "An award for the worst performance in bed", nsfw: true}
+  - {text: "Something you'd never want to hear mid-hookup", nsfw: true}
+  - {text: "A rejected name for a condom brand", nsfw: true}
+  - {text: "The sexiest thing about filing your taxes", nsfw: true}
+  - {text: "Things got steamy when ____", nsfw: true}
+  - {text: "The title of an adult film about accountants", nsfw: true}
+  - {text: "The most awkward thing to say during a couples massage", nsfw: true}
+  - {text: "A naughty nickname for a vegetable", nsfw: true}
+  - {text: "The first line of a very dirty limerick", nsfw: true}
+  - {text: "Something your neighbors heard through the wall last night", nsfw: true}
+  - {text: "The worst thing to say when the lights come on at the bar", nsfw: true}
+  - {text: "A sext you accidentally sent to your boss", nsfw: true}
+  - {text: "A body part that deserves its own fan club", nsfw: true}
+  - {text: "A bachelorette party game that should be banned", nsfw: true}
+  - {text: "What happens at the bachelor party that stays there", nsfw: true}
+  - {text: "Something you'd find in a honeymoon suite's lost and found", nsfw: true}
+  - {text: "The real reason the hot tub is closed", nsfw: true}
+  - {text: "Something you should never say in a sauna", nsfw: true}
+  - {text: "The worst hand to lose with at strip poker", nsfw: true}
+  - {text: "A walk of shame excuse that almost works", nsfw: true}
+  - {text: "A tattoo you'd regret on your butt", nsfw: true}
+  - {text: "Your love life, described as a weather forecast", nsfw: true}
+  - {text: "Your sex life as a movie title", nsfw: true}
+  - {text: "The worst thing to say after skinny dipping", nsfw: true}
+  - {text: "The best excuse after a loud fart in a quiet room", nsfw: true}
+  - {text: "Something you don't want to hear from the next stall", nsfw: true}
+  - {text: "The worst moment to burp at a wedding", nsfw: true}
+  - {text: "A cheerful name for a laxative", nsfw: true}
+  - {text: "Something you should never say in a public restroom", nsfw: true}
+  - {text: "A fancy name for morning breath", nsfw: true}
+  - {text: "The grossest thing to do on a long flight", nsfw: true}
+  - {text: "What the shower knows about you", nsfw: true}
+  - {text: "A review of a gas station bathroom", nsfw: true}
+  - {text: "What your doctor says with the gloves already on", nsfw: true}
+  - {text: "The worst place to discover you're out of toilet paper", nsfw: true}
+  - {text: "A classy new name for a fart", nsfw: true}
+  - {text: "An inspirational quote written on a bathroom stall", nsfw: true}
+  - {text: "Something you should never say during a colonoscopy", nsfw: true}
+  - {text: "A secret only your toilet knows", nsfw: true}
+  - {text: "A sound you never want to hear from a porta-potty", nsfw: true}
+  - {text: "The worst cocktail name on a bar menu", nsfw: true}
+  - {text: "A drinking game that ends way too early", nsfw: true}
+  - {text: "The first words out of your mouth on a brutal hangover", nsfw: true}
+  - {text: "A hangover cure that makes it worse", nsfw: true}
+  - {text: "A beer slogan written after the tenth beer", nsfw: true}
+  - {text: "A vodka brand you'd only buy at 3 a.m.", nsfw: true}
+  - {text: "Something you should never say to a bartender at last call", nsfw: true}
+  - {text: "Something romantic to say in a late-night kebab line", nsfw: true}
+  - {text: "The perfect wine for crying over an ex", nsfw: true}
+  - {text: "A drunk confession at a karaoke bar", nsfw: true}
+  - {text: "Tequila made me ____", nsfw: true}
+  - {text: "The worst idea anyone has had after six shots", nsfw: true}
+  - {text: "A toast at a divorce party", nsfw: true}
+  - {text: "A bar rule written by a very tired bartender", nsfw: true}
+  - {text: "A beer pong rule that ends friendships", nsfw: true}
+  - {text: "What your liver would say in its resignation letter", nsfw: true}
+  - {text: "A new swear word for stepping on a toy brick", nsfw: true}
+  - {text: "A swear word your grandma would invent", nsfw: true}
+  - {text: "A curse that would make a sailor blush", nsfw: true}
+  - {text: "What you scream when you stub your toe in front of your in-laws", nsfw: true}
+  - {text: "A polite way to tell someone to piss off", nsfw: true}
+  - {text: "What the parrot repeats after a wild party", nsfw: true}
+  - {text: "What your map app really thinks of you, uncensored", nsfw: true}
+  - {text: "A profanity-filled review of a parking lot", nsfw: true}
+  - {text: "A muttered curse at a self-checkout machine", nsfw: true}
+  - {text: "What really happens at a booty call that runs late", nsfw: true}
+  - {text: "An erotic novel set in an office supply store", nsfw: true}
+  - {text: "Something you should never search for on a work laptop", nsfw: true}
+  - {text: "The worst thing to find in a rental car's back seat", nsfw: true}
+  - {text: "A pet name that's too embarrassing to say in public", nsfw: true}
+  - {text: "What your therapist really writes about your dating life", nsfw: true}
+  - {text: "A dirty secret of the office printer", nsfw: true}
+  - {text: "A pillow talk topic that kills the mood", nsfw: true}
+  - {text: "A safe word nobody could ever remember", nsfw: true}

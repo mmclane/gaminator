@@ -18,6 +18,9 @@ def settings(monkeypatch, **env):
         "HEADLINES_ANSWER_SECONDS",
         "HEADLINES_WRITE_SECONDS",
         "HEADLINES_VOTE_SECONDS",
+        "ZINGERS_PROMPTS_FILE",
+        "ZINGERS_ANSWER_SECONDS",
+        "ZINGERS_VOTE_SECONDS",
     ):
         monkeypatch.delenv(key, raising=False)
     for key, value in env.items():
@@ -108,3 +111,24 @@ def test_headlines_seconds_override_and_clamp(monkeypatch):
     )
     assert (low.headlines_answer_seconds, low.headlines_write_seconds) == (30, 30)
     assert low.headlines_vote_seconds == 20
+
+
+def test_zingers_defaults(monkeypatch):
+    s = settings(monkeypatch)
+    assert s.zingers_prompts_file == "zingers_prompts.yaml"
+    assert s.zingers_prompts_file not in (s.mostlikely_prompts_file, s.imposter_prompts_file)
+    assert s.zingers_answer_seconds == 90
+    assert s.zingers_vote_seconds == 60
+
+
+def test_zingers_seconds_override_and_clamp(monkeypatch):
+    s = settings(
+        monkeypatch,
+        ZINGERS_PROMPTS_FILE="deck.yaml",
+        ZINGERS_ANSWER_SECONDS="45",
+        ZINGERS_VOTE_SECONDS="25",
+    )
+    assert s.zingers_prompts_file == "deck.yaml"
+    assert (s.zingers_answer_seconds, s.zingers_vote_seconds) == (45, 25)
+    low = settings(monkeypatch, ZINGERS_ANSWER_SECONDS="5", ZINGERS_VOTE_SECONDS="5")
+    assert (low.zingers_answer_seconds, low.zingers_vote_seconds) == (30, 20)

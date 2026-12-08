@@ -65,7 +65,15 @@ async def test_one_unfinished_game_per_guild_per_game(repo, db):
 
 def test_registry():
     keys = [spec.key for spec in GAMES]
-    assert keys == ["assassin", "imposter", "mostlikely", "fiftyfifty", "spectrum", "headlines"]
+    assert keys == [
+        "assassin",
+        "imposter",
+        "mostlikely",
+        "fiftyfifty",
+        "spectrum",
+        "headlines",
+        "zingers",
+    ]
     assert len(set(keys)) == len(keys)
     assert get_spec("assassin").package == "gaminator.games.assassin"
     with pytest.raises(KeyError):

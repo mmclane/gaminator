@@ -21,6 +21,8 @@ from gaminator.games.mostlikely import commands as mostlikely_commands
 from gaminator.games.mostlikely.commands.group import mostlikely
 from gaminator.games.spectrum import commands as spectrum_commands
 from gaminator.games.spectrum.commands.group import spectrum
+from gaminator.games.zingers import commands as zingers_commands
+from gaminator.games.zingers.commands.group import zingers
 
 
 def names(group: app_commands.Group) -> set[str]:
@@ -81,13 +83,14 @@ def test_games_embed():
 
 def test_games_embed_lists_only_listed_games():
     listed = [spec.key for spec in GAMES if spec.listed]
-    assert listed == ["mostlikely", "fiftyfifty", "spectrum", "headlines"]
+    assert listed == ["mostlikely", "fiftyfifty", "spectrum", "headlines", "zingers"]
     embed = games_embed(GAMES, {})
     assert [f.name for f in embed.fields] == [
         "🤔 Most Likely To",
         "⚖️ Fifty-Fifty",
         "🌈 Spectrum",
         "📰 Headlines",
+        "⚡ Zingers",
     ]
 
 
@@ -220,12 +223,44 @@ async def test_headlines_subgroup():
     assert removed == {"LobbyButton", "AnswerButton", "WriteButton", "BallotButton", "VoteSelect"}
 
 
+async def test_zingers_subgroup():
+    bot = MagicMock()
+    await zingers_commands.setup(bot)
+    try:
+        assert names(gaminator) == {"games", "zingers"}
+        assert zingers.parent is gaminator
+        assert names(zingers) == {
+            "create",
+            "join",
+            "leave",
+            "start",
+            "end",
+            "status",
+            "rules",
+            "leaderboard",
+        }
+        assert len(zingers.commands) <= 25
+        registered = {item.__name__ for item in bot.add_dynamic_items.call_args.args}
+        assert registered == {"LobbyButton", "AnswerButton", "BallotButton", "VoteSelect"}
+        start = next(c for c in zingers.commands if c.name == "start")
+        rounds, clean = start.parameters
+        assert (rounds.name, clean.name) == ("rounds", "clean")
+        assert (rounds.min_value, rounds.max_value, rounds.default) == (1, 10, 5)
+        assert clean.default is False and not clean.required
+    finally:
+        await zingers_commands.teardown(bot)
+    assert names(gaminator) == {"games"}
+    removed = {item.__name__ for item in bot.remove_dynamic_items.call_args.args}
+    assert removed == {"LobbyButton", "AnswerButton", "BallotButton", "VoteSelect"}
+
+
 async def test_all_subgroups():
     listed = {
         "mostlikely": (mostlikely_commands, mostlikely),
         "fiftyfifty": (fiftyfifty_commands, fiftyfifty),
         "spectrum": (spectrum_commands, spectrum),
         "headlines": (headlines_commands, headlines),
+        "zingers": (zingers_commands, zingers),
     }
     assert list(listed) == [spec.key for spec in GAMES if spec.listed]
     attached = []
