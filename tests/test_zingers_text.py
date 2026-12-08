@@ -131,11 +131,7 @@ def test_answer_text():
         "_ _\n"
         "⚡ **Round 1 of 5: step 1 of 2, answer**\n"
         "## A terrible name for a boat\n"
-        "Press **Answer** and write the funniest answer you can to this prompt, up to 100 "
-        "characters. Everyone gets the same prompt. You can change your answer until this step "
-        "closes.\n"
-        "Next, in step 2, all answers are shown without names and everyone votes for the "
-        "funniest.\n"
+        "Press **Answer** to write yours. Names stay hidden until the results.\n"
         "3/5 answered. Closes <t>."
     )
     assert flow.step_line(GAME, ROUND, flow.ANSWER_STEP) == text.split("\n")[1]
@@ -189,9 +185,7 @@ def test_vote_text_and_closed():
     assert STAMP.sub("<t>", text) == (
         "_ _\n"
         "⚡ **Round 1 of 5: step 2 of 2, vote**\n"
-        "Press **Vote** and pick the funniest answer above. Your own answer isn't on your "
-        "list. Votes and names stay hidden until the results, and you can change your vote "
-        "until it closes.\n"
+        "Press **Vote** and pick the funniest. Your own answer isn't on your list.\n"
         "0/5 voted. Closes <t>."
     )
     assert PROMPT not in text
@@ -345,11 +339,7 @@ def test_status_lines():
 
 
 def test_prompt_block_and_saved_reply():
-    assert flow.prompt_block(PROMPT) == (
-        "**The prompt**\n"
-        "A terrible name for a boat\n"
-        "Write the funniest answer you can. Nobody sees who wrote what until the results."
-    )
+    assert flow.prompt_block(PROMPT) == "**A terrible name for a boat**"
     assert flow.answer_saved_text(ANSWER) == (
         'Saved. Your answer: "Sir Sinks-a-Lot". You can change it until answering closes.'
     )

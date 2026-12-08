@@ -207,11 +207,7 @@ def answer_text(game, rnd, answered: int, expected: int) -> str:
     return (
         f"{GAP}{step_line(game, rnd, ANSWER_STEP)}\n"
         f"{prompt_heading(rnd)}\n"
-        "Press **Answer** and write the funniest answer you can to this prompt, up to "
-        f"{ANSWER_LIMIT} characters. Everyone gets the same prompt. You can change your answer "
-        "until this step closes.\n"
-        "Next, in step 2, all answers are shown without names and everyone votes for the "
-        "funniest.\n"
+        "Press **Answer** to write yours. Names stay hidden until the results.\n"
         f"{answered}/{expected} answered. {closes(rnd['answer_deadline_at'])}"
     )
 
@@ -266,9 +262,7 @@ def list_messages(game, rnd, options) -> list[str]:
 def vote_text(game, rnd, voted: int, eligible: int) -> str:
     return (
         f"{GAP}{step_line(game, rnd, VOTE_STEP)}\n"
-        "Press **Vote** and pick the funniest answer above. Your own answer isn't on your "
-        "list. Votes and names stay hidden until the results, and you can change your vote "
-        "until it closes.\n"
+        "Press **Vote** and pick the funniest. Your own answer isn't on your list.\n"
         f"{voted}/{eligible} voted. {closes(rnd['vote_deadline_at'])}"
     )
 
@@ -390,11 +384,7 @@ def announce_text(
 
 def prompt_block(prompt: str) -> str:
     """The text at the top of the answer pop-up."""
-    return (
-        "**The prompt**\n"
-        f"{discord.utils.escape_markdown(prompt)}\n"
-        "Write the funniest answer you can. Nobody sees who wrote what until the results."
-    )
+    return f"**{discord.utils.escape_markdown(prompt)}**"
 
 
 def answer_saved_text(answer: str) -> str:

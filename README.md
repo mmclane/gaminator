@@ -803,7 +803,7 @@ Nobody is pinged, on any message of this game. Each step's message says which st
 **Step 1 of 2: answer.** The bot posts the prompt with an **Answer** button. Everyone gets the
 same prompt. Press the button and write your answer in the form, up to 100 characters. You can
 press Answer again to change your answer until the step closes. The message shows how many
-answers are in. Answering closes when everyone has answered or after 90 seconds, whichever
+answers are in. Answering closes when everyone has answered or after 150 seconds, whichever
 comes first.
 
 **Step 2 of 2: vote.** The bot posts the answers as a numbered list in a random order, with no
@@ -811,7 +811,7 @@ names. Links in answers show no preview. Then it posts a short message with a **
 and the vote's timer starts. Press Vote and the bot answers you privately with a menu of the
 answers. Your own answer is not on your menu. Pick the funniest. Votes stay hidden until the
 result, and you can pick again to change yours until the vote closes. The message shows how
-many votes are in. The vote closes when everyone who can vote has voted or after 60 seconds.
+many votes are in. The vote closes when everyone who can vote has voted or after 2 minutes.
 
 **The result.** The bot posts every answer with who wrote it and its votes, most votes first.
 This is the first time any name is shown. While rounds remain it adds the running totals and
@@ -896,8 +896,8 @@ YAML file in this format. A file that can't be read, or has no usable prompts, i
 the built-in deck is used. A prompt is not repeated within a game unless the deck runs out, so
 a small file of your own can repeat prompts within a game. A clean game with a file that has
 no clean prompts uses a few built-in clean ones.
-`ZINGERS_ANSWER_SECONDS` changes the 90 seconds to answer (minimum 30 seconds), and
-`ZINGERS_VOTE_SECONDS` changes the 60 seconds to vote (minimum 20 seconds).
+`ZINGERS_ANSWER_SECONDS` changes the 150 seconds to answer (minimum 30 seconds), and
+`ZINGERS_VOTE_SECONDS` changes the 2 minutes to vote (minimum 20 seconds).
 
 ### Commands
 

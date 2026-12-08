@@ -30,7 +30,7 @@ SPEC = GameSpec(
         "are shown without names, and everyone votes for the best."
     ),
     start_hint="Anyone runs `/gaminator zingers create`.",
-    players="3 to 12; about 3 minutes a round",
+    players="3 to 12; about 5 minutes a round",
     extensions=(
         "gaminator.games.zingers.commands",
         "gaminator.games.zingers.events",

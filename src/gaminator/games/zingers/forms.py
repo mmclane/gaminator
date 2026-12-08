@@ -24,7 +24,6 @@ SUBMIT = re.compile(r"zingers:answerform:(?P<round>[0-9]+)")
 ANSWER_TITLE = "Zingers: your answer"
 ANSWER_INPUT = "answer"
 ANSWER_PLACEHOLDER = "Make it as funny as you can"
-DESCRIPTION_LIMIT = 100
 
 
 def answer_custom_id(round_id: int) -> str:
@@ -68,8 +67,7 @@ def answer_modal(ctx) -> discord.ui.Modal:
 
     It is stopped before it is sent, so discord.py never keeps it in memory. That only holds
     when it is built inside the running event loop, as a click handler does. The prompt
-    appears twice: in the text block at the top, and as plain text under the label for a client
-    that doesn't draw the text block. ``ctx`` is the player's round_context row.
+    is the text block at the top. ``ctx`` is the player's round_context row.
     """
     modal = discord.ui.Modal(
         title=ANSWER_TITLE, custom_id=answer_form_id(ctx["round_id"]), timeout=None
@@ -78,7 +76,6 @@ def answer_modal(ctx) -> discord.ui.Modal:
     modal.add_item(
         discord.ui.Label(
             text="Your answer",
-            description=ctx["prompt"][:DESCRIPTION_LIMIT],
             component=discord.ui.TextInput(
                 custom_id=ANSWER_INPUT,
                 style=discord.TextStyle.short,

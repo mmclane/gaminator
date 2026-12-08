@@ -117,8 +117,8 @@ def test_zingers_defaults(monkeypatch):
     s = settings(monkeypatch)
     assert s.zingers_prompts_file == "zingers_prompts.yaml"
     assert s.zingers_prompts_file not in (s.mostlikely_prompts_file, s.imposter_prompts_file)
-    assert s.zingers_answer_seconds == 90
-    assert s.zingers_vote_seconds == 60
+    assert s.zingers_answer_seconds == 150
+    assert s.zingers_vote_seconds == 120
 
 
 def test_zingers_seconds_override_and_clamp(monkeypatch):

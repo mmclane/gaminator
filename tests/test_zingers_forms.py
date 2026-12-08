@@ -238,7 +238,7 @@ async def test_answer_click_opens_modal(bot):
     assert rnd["prompt"] in block.content
     assert isinstance(label, discord.ui.Label)
     assert label.text == "Your answer" and len(label.text) <= 45
-    assert label.description == rnd["prompt"] and len(label.description) <= 100
+    assert label.description is None
     field = label.component
     assert isinstance(field, discord.ui.TextInput) and field.custom_id == "answer"
     assert (field.min_length, field.max_length, field.default) == (1, 100, None)
@@ -251,7 +251,7 @@ async def test_answer_click_opens_modal(bot):
     other = click_for(bot, 12)
     await handle_answer_click(other, rnd["id"])
     theirs = modal_of(other).children[1]
-    assert theirs.description == rnd["prompt"] and theirs.component.default is None
+    assert theirs.component.default is None
 
 
 def test_modal_text_fits_discord_limits():
@@ -260,10 +260,8 @@ def test_modal_text_fits_discord_limits():
     block, label = modal.children
     assert len(modal.title) <= 45 and len(modal.custom_id) <= 100
     assert len(block.content) <= 4000
-    assert len(label.text) <= 45 and len(label.description) <= 100
+    assert len(label.text) <= 45
     assert label.component.default == "a" * 100
-    long = answer_modal({"round_id": 1, "prompt": "p" * 300, "answer": None})
-    assert len(long.children[1].description) == 100
 
 
 async def test_answer_click_refusals(bot):
