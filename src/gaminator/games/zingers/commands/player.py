@@ -6,7 +6,7 @@ import aiosqlite
 import discord
 from discord import app_commands
 
-from ....core.messaging import NO_MENTIONS, announce, display_name
+from ....core.messaging import NO_MENTIONS, display_name
 from ....core.util import GameError, missing_channel_permissions, require_game, respond
 from ..lobby import lobby_view
 from ..services import game as flow
@@ -79,13 +79,6 @@ async def create(interaction: discord.Interaction, name: str | None = None):
     await repo.set_lobby_message(game["id"], card.id)
     await flow.refresh_lobby(bot, game["id"])
     await respond(interaction, host_note(need))
-    if channel.id != await bot.guild_settings.get_announce_channel(game["guild_id"]):
-        await announce(
-            bot,
-            game["guild_id"],
-            f"⚡ A new {title(game)} is open in <#{channel.id}>! "
-            "Use `/gaminator zingers join` to play.",
-        )
 
 
 @zingers.command(name="join", description="Join the Zingers game")

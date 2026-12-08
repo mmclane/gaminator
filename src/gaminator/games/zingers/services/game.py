@@ -8,7 +8,7 @@ from datetime import timedelta
 
 import discord
 
-from ....core.messaging import NETWORK_ERRORS, NO_MENTIONS, announce, display_name
+from ....core.messaging import NETWORK_ERRORS, NO_MENTIONS, display_name
 from ....core.repo import AlreadyJoined
 from ....core.util import GameError, is_game_admin, now, now_iso, parse_iso, signup_text
 from ..context import context
@@ -375,13 +375,6 @@ def member_text(name: str, standing: Standing | None) -> str:
     return f"**{safe(name)}**: {standing_text(standing)}"
 
 
-def announce_text(
-    game, points: list[tuple[int, int]], names: dict[int, str], rounds: int, note: str = ""
-) -> str:
-    """The end-of-game copy for the server's announce channel: no prompt and no answer."""
-    return "\n".join(outcome_lines(game, points, names, rounds, note))
-
-
 def prompt_block(prompt: str) -> str:
     """The text at the top of the answer pop-up."""
     return f"**{discord.utils.escape_markdown(prompt)}**"
@@ -460,20 +453,16 @@ async def game_channel(bot, game):
     return channel
 
 
-async def post(bot, game, text: str, *, suppress_embeds: bool = False, fallback: bool = True):
+async def post(bot, game, text: str, *, suppress_embeds: bool = False):
     """Post in the game channel. None when it could not be posted there.
 
-    When the game channel is out of reach the text goes to the shared announce channel, unless
-    ``fallback`` is False. Text that holds a prompt or an answer is posted with it False, so it
-    never leaves the game channel.
+    Zingers posts only in its game channel, never in the server's announce channel.
     """
     try:
         channel = await game_channel(bot, game)
     except ChannelGone:
         channel = None
     if channel is None:
-        if fallback:
-            await announce(bot, game["guild_id"], text)
         return None
     try:
         return await channel.send(
@@ -769,7 +758,6 @@ async def close_answering(bot, game, rnd, cause: str) -> bool:
             game,
             empty_round_text(game, rnd, rnd["outcome"], answer),
             suppress_embeds=True,
-            fallback=answer is None,
         )
         await edit_message(
             bot, game, rnd["answer_message_id"], answer_closed_text(game, rnd, "done", count)
@@ -887,7 +875,7 @@ async def close_voting(bot, game, rnd, cause: str, then_advance: bool = True) ->
         users.update(uid for uid, _ in totals or [])
         names = await names_by_user(bot, game, sorted(users))
         for text in result_messages(game, rnd, rows, names, totals):
-            await post(bot, game, text, suppress_embeds=True, fallback=False)
+            await post(bot, game, text, suppress_embeds=True)
         await edit_message(bot, game, rnd["vote_message_id"], vote_closed_text(game, rnd))
     except Exception:
         log.exception("zingers game %s: result of round %s failed", game["id"], rnd["id"])
@@ -924,10 +912,7 @@ async def finish(bot, game, note: str = "") -> bool:
         game,
         recap_text(game, points, names, rounds, top_zinger(answers), note),
         suppress_embeds=True,
-        fallback=False,
     )
-    if game["channel_id"] != await bot.guild_settings.get_announce_channel(game["guild_id"]):
-        await announce(bot, game["guild_id"], announce_text(game, points, names, rounds, note))
     await post_standings(bot, game)
     await refresh_lobby(bot, game["id"])
     return True
@@ -943,7 +928,7 @@ async def post_standings(bot, game) -> None:
             return
         shown = leaderboard_rows(rows, 0)
         names = await names_by_user(bot, game, [s.user_id for _, s in shown])
-        await post(bot, game, leaderboard_text(shown, names), fallback=False)
+        await post(bot, game, leaderboard_text(shown, names))
     except Exception:
         log.exception("zingers game %s: standings after the game failed", game["id"])
 

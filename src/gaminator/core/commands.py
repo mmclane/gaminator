@@ -69,7 +69,9 @@ async def admin_role(interaction: discord.Interaction, role: discord.Role | None
     )
 
 
-@gaminator_admin.command(name="announce", description="Channel where game announcements are posted")
+@gaminator_admin.command(
+    name="announce", description="Channel where Assassin announcements are posted"
+)
 @app_commands.describe(channel="Leave empty to stop announcing")
 async def announce_channel(
     interaction: discord.Interaction, channel: discord.TextChannel | None = None

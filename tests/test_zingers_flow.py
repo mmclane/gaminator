@@ -777,28 +777,17 @@ async def test_previews_suppressed(bot):
         assert message.kwargs["suppress_embeds"] is False
 
 
-async def test_announce_copy_has_no_answers(bot):
+async def test_announce_channel_gets_nothing(bot):
     other = add_announce_channel(bot)
     await bot.guild_settings.set_announce_channel(1, ANNOUNCE_ID)
     game = await running(bot, rounds=1)
     rnd = await play_round(bot, game)
     (recap,) = recaps(bot)
     assert "Top zinger" in recap and rnd["prompt"] in recap and "answer of a11" in recap
-    (copy,) = other.texts
-    assert copy.split("\n") == [
-        "_ _",
-        "🏁 Zingers game **Friday** is over after 1 round.",
-        "🏆 **U11** wins with 2 points!",
-    ]
-    assert "Top zinger" not in copy and "answer of" not in copy and not DEALT.search(copy)
-    same = make_bot(bot.repo.db)
-    await same.guild_settings.set_announce_channel(1, CHANNEL_ID)
-    again = await running(same, rounds=1)
-    await play_round(same, again)
-    assert len(recaps(same)) == 1
+    assert other.texts == []
 
 
-async def test_lost_game_channel_sends_no_answers_to_announce(bot):
+async def test_lost_game_channel_sends_nothing_to_announce(bot):
     other = add_announce_channel(bot)
     await bot.guild_settings.set_announce_channel(1, ANNOUNCE_ID)
     game = await running(bot, rounds=3)
@@ -808,10 +797,7 @@ async def test_lost_game_channel_sends_no_answers_to_announce(bot):
     lose_game_channel(bot, other)
     assert await flow.close_answering(bot, game, rnd, "deadline")
     assert await status(bot, game) == "finished"
-    (copy,) = other.texts
-    assert "is over after 2 rounds (I couldn't post in the game channel)." in copy
-    assert "🏆 **U11** wins with 2 points!" in copy
-    assert "answer" not in copy and "Top zinger" not in copy and not DEALT.search(copy)
+    assert other.texts == []
 
 
 async def test_end_during_answering_abandons(bot):
@@ -1509,9 +1495,7 @@ async def test_create_posts_card_and_host_note(bot):
         "`/gaminator zingers start clean:true` for clean prompts only. `rounds:` picks 1 to 10."
     ) in note
     assert game["lobby_message_id"] == bot.channel.messages[0].id
-    assert other.texts == [
-        "⚡ A new Zingers game **Friday** is open in <#555>! Use `/gaminator zingers join` to play."
-    ]
+    assert other.texts == []
     again = interaction_for(bot, 12)
     again.channel = text_channel()
     with pytest.raises(GameError, match="There's already a Zingers game on this server."):
@@ -1625,7 +1609,7 @@ async def test_announce_channel_gets_no_standings(bot):
     other = add_announce_channel(bot)
     await bot.guild_settings.set_announce_channel(1, ANNOUNCE_ID)
     await play_finished_game(bot)
-    assert len(other.texts) == 1 and "all-time standings" not in other.texts[0]
+    assert other.texts == []
     assert "all-time standings" in bot.channel.texts[-1]
 
 

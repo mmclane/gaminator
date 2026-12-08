@@ -83,7 +83,6 @@ def channel_messages(prompt=PROMPT, answer=ANSWER, name="Ann", game_name="Friday
         "vote closed": flow.vote_closed_text(game, rnd),
         "result": flow.result_messages(game, rnd, rows, names, points)[0],
         "recap": flow.recap_text(game, points, names, 5, rows[0], "ended by someone"),
-        "announce": flow.announce_text(game, points, names, 5, "ended by someone"),
         "join": flow.join_line(name, game, 4, 3, mid_round=True),
         "leave": flow.leave_line(name, game, 3, 3),
         "host": flow.host_line(name),
@@ -260,7 +259,6 @@ def test_recap_text():
     assert "Also" not in nobody
     for text in (noted, tie, three, nobody):
         assert text.endswith("\n" + flow.LEADERBOARD_HINT)
-    assert flow.LEADERBOARD_HINT not in flow.announce_text(GAME, points, NAMES, 5)
 
 
 def test_leaderboard_text():
@@ -299,24 +297,6 @@ def test_member_text():
     )
 
 
-def test_announce_text():
-    points = [(BO, 9), (ANN, 4), (CY, 0)]
-    text = flow.announce_text(GAME, points, NAMES, 5, "ended by Ann")
-    assert text.split("\n") == [
-        "_ _",
-        "🏁 Zingers game **Friday** is over after 5 rounds (ended by Ann).",
-        "🏆 **Bo** wins with 9 points!",
-    ]
-    recap = flow.recap_text(GAME, points, NAMES, 5, row(1, 4, BO), "ended by Ann")
-    assert recap.startswith(text + "\n")
-    tie = flow.announce_text(GAME, [(ANN, 3), (BO, 3)], NAMES, 2)
-    assert tie.endswith("🏆 **Ann** and **Bo** tie with 3 points each!")
-    assert flow.announce_text(GAME, [(ANN, 0)], NAMES, 2).endswith("\nNobody scored.")
-    for built in (text, tie):
-        assert PROMPT not in built and ANSWER not in built
-        assert "Top zinger" not in built and "Also" not in built
-
-
 def test_status_lines():
     lines = flow.status_lines(GAME, ROUND, "answering", (3, 5), ROUND["answer_deadline_at"])
     assert [STAMP.sub("<t>", line) for line in lines] == [
@@ -353,10 +333,10 @@ def test_user_text_escaped():
     assert built["list"].count(esc(NASTY)) == 3
     assert built["one answer"].endswith("> " + esc(NASTY)) and NASTY not in built["one answer"]
     assert built["recap"].count(esc(NASTY)) == 3 and NASTY not in built["recap"]
-    for key in ("result", "recap", "announce", "join", "leave", "host"):
+    for key in ("result", "recap", "join", "leave", "host"):
         assert NASTY_NAME not in built[key], key
         assert esc(NASTY_NAME) in built[key], key
-    for key in ("recap", "announce", "cancelled"):
+    for key in ("recap", "cancelled"):
         assert f"**{esc(NASTY)}**" in built[key], key
     for text in (
         flow.prompt_block(NASTY),
@@ -377,7 +357,7 @@ def test_names_only_in_results_and_roster_lines():
     for key in hidden:
         assert "Zebedee" not in built[key] and "Bo" not in built[key], key
         assert "<@" not in built[key], key
-    for key in ("result", "recap", "announce", "join", "leave", "host"):
+    for key in ("result", "recap", "join", "leave", "host"):
         assert "Zebedee" in built[key], key
     assert "`1.` Sir Sinks-a-Lot: **Zebedee**, 3 votes" in built["result"]
 
@@ -403,7 +383,7 @@ def test_headings():
     standings = flow.leaderboard_text([(1, Standing(ANN, 1, 2, 1))], NAMES)
     assert standings.split("\n")[1] == "## 🏆 Zingers: all-time standings"
     plain = ("vote", "vote closed", "no answers", "one answer", "skipped list", "recap")
-    for key in (*plain, "announce", "join", "leave", "host", "cancelled"):
+    for key in (*plain, "join", "leave", "host", "cancelled"):
         assert "## " not in built[key], key
         assert not any(line.startswith("#") for line in built[key].split("\n")), key
 
@@ -436,7 +416,6 @@ def test_messages_fit_2000():
     assert max(len(line) for part in parts for line in part.split("\n")) <= 1000
     recap = flow.recap_text(game, points, names, 10, rows[0], "ended by " + flow.safe(name))
     assert len(recap) <= 1900
-    assert len(flow.announce_text(game, points, names, 10, "ended by " + flow.safe(name))) <= 1300
     winner = [(1, 110)] + [(n, 109) for n in range(2, 13)]
     assert len(flow.recap_text(game, winner, names, 10, rows[0], "ended by x")) <= 1900
 

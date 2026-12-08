@@ -63,10 +63,10 @@ organizer commands for every game then accept that role too. Then make those thr
 groups *visible* to the role under **Server Settings > Integrations > Gaminator > Manage**
 (Discord decides who can see a command; the bot decides who can run it).
 
-- `/gaminator-admin announce channel:#games` chooses where every game posts its announcements
-  (eliminations, winners, and a pointer to new games created in other channels). An Assassin
-  game can override this for its own announcements with `/assassin-admin settings
-  announce_channel:#assassin`.
+- `/gaminator-admin announce channel:#games` chooses where Assassin posts its announcements
+  (joins, eliminations, bounties, winners). An Assassin game can override this with
+  `/assassin-admin settings announce_channel:#assassin`. Every other game posts only in its
+  own game channel.
 - `/gaminator-admin status` shows which games are running right now.
 - `/gaminator games` posts a public card of the games members can start themselves (today
   that is Most Likely To), with how to start one and whether one is open or running here.
@@ -844,9 +844,8 @@ Each prompt in the deck is marked clean or NSFW. A game plays one of two ways, i
 
 The choice is made when the game starts and holds for the whole game, also after a bot
 restart. The lobby card, `status` and `rules` say which one a running game uses. The bot does
-not check what players write in their answers. When the server has an announce channel other
-than the game channel, the copy of the recap posted there shows only the winner and the
-points: no prompt, no answer and no top zinger.
+not check what players write in their answers. Zingers posts only in its game channel, never
+in the server's announce channel.
 
 ### Joining and leaving
 

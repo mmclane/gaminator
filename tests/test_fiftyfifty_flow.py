@@ -508,15 +508,15 @@ async def test_finish_during_writing(bot):
     assert bot.channel.texts[-1].endswith(f"Nobody scored.\n{HINT}")
 
 
-async def test_finish_announces_elsewhere(bot):
+async def test_announce_channel_gets_nothing(bot):
     other = FakeChannel(777)
     channels = {CHANNEL_ID: bot.channel, 777: other}
     bot.get_channel = channels.get
     await bot.guild_settings.set_announce_channel(1, 777)
     game = await voting(bot)
     await flow.finish(bot, game, note="ended by U11")
-    assert other.texts == [bot.channel.texts[-1]]
-    assert "is over after 1 round (ended by U11)." in other.texts[0]
+    assert "is over after 1 round (ended by U11)." in bot.channel.texts[-1]
+    assert other.texts == []
     await bot.guild_settings.set_announce_channel(2, CHANNEL_ID)
     here = await bot.repo.create_game(2, "Same", 11, CHANNEL_ID)
     for uid in (11, 12, 13):
@@ -524,7 +524,7 @@ async def test_finish_announces_elsewhere(bot):
     await flow.begin_game(bot, here, 1)
     await flow.finish(bot, here)
     assert sum("**Same** is over" in t for t in bot.channel.texts) == 1
-    assert len(other.texts) == 1
+    assert other.texts == []
 
 
 async def test_failed_reveal_still_moves_on(bot):

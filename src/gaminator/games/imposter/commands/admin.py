@@ -12,7 +12,7 @@ import logging
 import discord
 from discord import app_commands
 
-from ....core.messaging import NO_MENTIONS, announce, display_name
+from ....core.messaging import NO_MENTIONS, display_name
 from ....core.util import (
     GameError,
     NotAPlayer,
@@ -124,15 +124,6 @@ async def create(
         "• When everyone has answered a prompt, open the vote with `/imposter-admin vote`."
         + permission_warning(interaction),
     )
-    if interaction.channel_id != await interaction.client.guild_settings.get_announce_channel(  # type: ignore[attr-defined]
-        game["guild_id"]
-    ):
-        await announce(
-            interaction.client,
-            game["guild_id"],
-            f"🎭 A new {title(game)} is open for sign-ups in "
-            f"<#{interaction.channel_id}>! Use `/imposter join` to play.",
-        )
 
 
 @admin.command(name="start", description="Pick the imposters and send round 1 to the game channel")

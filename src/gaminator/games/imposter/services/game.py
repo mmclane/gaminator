@@ -7,7 +7,7 @@ import random
 
 import discord
 
-from ....core.messaging import NO_MENTIONS, announce, display_name, dm
+from ....core.messaging import NO_MENTIONS, display_name, dm
 from ..context import context
 from .prompts import Prompt, pick_prompt
 from .rules import CREW, IMPOSTERS, Tally, min_players, outcome, tally
@@ -183,10 +183,9 @@ async def game_channel(bot, game):
 
 
 async def post(bot, game, text: str, **kwargs):
-    """Post in the game channel; fall back to the shared announce channel."""
+    """Post in the game channel. None when it could not be posted there."""
     channel = await game_channel(bot, game)
     if channel is None:
-        await announce(bot, game["guild_id"], text)
         return None
     try:
         return await channel.send(text, allowed_mentions=NO_MENTIONS, **kwargs)
@@ -397,8 +396,6 @@ async def finish(bot, game, winner: str | None, reason: str = "") -> None:
         who = ", ".join(f"**{n}**" for n in imposter_names) or "nobody"
         text = f"🏁 {title(game)} was ended by an organizer. The imposters were: {who}."
     await post(bot, game, text)
-    if game["channel_id"] != await bot.guild_settings.get_announce_channel(game["guild_id"]):
-        await announce(bot, game["guild_id"], text)
 
 
 async def after_departure(bot, game) -> None:

@@ -6,7 +6,7 @@ import aiosqlite
 import discord
 from discord import app_commands
 
-from ....core.messaging import NO_MENTIONS, announce, display_name
+from ....core.messaging import NO_MENTIONS, display_name
 from ....core.util import (
     GameError,
     missing_channel_permissions,
@@ -77,13 +77,6 @@ async def create(interaction: discord.Interaction, name: str | None = None):
         "• End the game at any time with `/gaminator mostlikely end`. If you leave, the "
         "longest-joined player becomes the host.",
     )
-    if channel.id != await bot.guild_settings.get_announce_channel(game["guild_id"]):
-        await announce(
-            bot,
-            game["guild_id"],
-            f"🤔 A new {title(game)} is open in <#{channel.id}>! "
-            "Use `/gaminator mostlikely join` to play.",
-        )
 
 
 @mostlikely.command(name="join", description="Join the Most Likely To game")

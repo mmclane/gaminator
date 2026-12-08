@@ -1565,7 +1565,7 @@ async def test_recap_then_standings(bot, monkeypatch, caplog):
     assert card.embed.title == "🏁 Saturday: finished" and card.view is None
 
 
-async def test_announce_copy_when_channel_differs(bot):
+async def test_announce_channel_gets_nothing(bot):
     other = SimpleNamespace(id=777, sent=[])
 
     async def send(text, **kwargs):
@@ -1576,5 +1576,5 @@ async def test_announce_copy_when_channel_differs(bot):
     bot.get_channel = lambda channel_id: other if channel_id == 777 else known(channel_id)
     await bot.guild_settings.set_announce_channel(1, 777)
     await play_finished_game(bot)
-    assert len(other.sent) == 1 and "is over after 1 round." in other.sent[0]
-    assert other.sent[0] == recaps(bot)[0]
+    assert other.sent == []
+    assert "is over after 1 round." in recaps(bot)[0]

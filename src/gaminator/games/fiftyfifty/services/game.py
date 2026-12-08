@@ -9,7 +9,7 @@ from datetime import timedelta
 
 import discord
 
-from ....core.messaging import NETWORK_ERRORS, NO_MENTIONS, announce, display_name
+from ....core.messaging import NETWORK_ERRORS, NO_MENTIONS, display_name
 from ....core.repo import AlreadyJoined
 from ....core.util import GameError, is_game_admin, now, now_iso, parse_iso, signup_text
 from ..context import context
@@ -526,13 +526,12 @@ async def game_channel(bot, game):
 
 
 async def post(bot, game, text: str):
-    """Post in the game channel; fall back to the shared announce channel."""
+    """Post in the game channel. None when it could not be posted there."""
     try:
         channel = await game_channel(bot, game)
     except ChannelGone:
         channel = None
     if channel is None:
-        await announce(bot, game["guild_id"], text)
         return None
     try:
         return await channel.send(text, allowed_mentions=NO_MENTIONS)
@@ -917,8 +916,6 @@ async def finish(bot, game, note: str = "") -> bool:
     names = await names_by_user(bot, game, [uid for uid, _ in points])
     text = recap_text(game, points, names, rounds, best_question(questions), note)
     await post(bot, game, text)
-    if game["channel_id"] != await bot.guild_settings.get_announce_channel(game["guild_id"]):
-        await announce(bot, game["guild_id"], text)
     await post_standings(bot, game)
     await refresh_lobby(bot, game["id"])
     return True
