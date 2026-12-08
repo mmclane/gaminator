@@ -24,7 +24,6 @@ from .rules import (
     JOINED_LATE,
     MAX_PLAYERS,
     MIN_PLAYERS,
-    NOT_YOUR_TARGET,
     ScoredTurn,
     Standing,
     clean_clue,
@@ -42,7 +41,6 @@ from .rules import (
     parse_guess,
     round_without_clue,
     standings,
-    target_problem,
     too_few_to_continue,
     unguessed_streak,
 )
@@ -139,7 +137,7 @@ def clue_of(turn) -> str:
     return discord.utils.escape_markdown(turn["clue"])
 
 
-def how_it_works(game, clue_s: int = 120, guess_s: int = 120, need: int = MIN_PLAYERS) -> str:
+def how_it_works(game, clue_s: int = 120, guess_s: int = 180, need: int = MIN_PLAYERS) -> str:
     if game["status"] == "open":
         length = (
             f"A game is {plural(DEFAULT_ROUNDS, 'round')} unless the host picks more with "
@@ -164,12 +162,12 @@ def how_it_works(game, clue_s: int = 120, guess_s: int = 120, need: int = MIN_PL
     )
 
 
-def rules_text(game, clue_s: int = 120, guess_s: int = 120, need: int = MIN_PLAYERS) -> str:
+def rules_text(game, clue_s: int = 120, guess_s: int = 180, need: int = MIN_PLAYERS) -> str:
     return "## 🌈 How Spectrum works\n" + how_it_works(game, clue_s, guess_s, need)
 
 
 def lobby_embed(
-    game, names: list[str], host_name: str, need: int, clue_s: int = 120, guess_s: int = 120
+    game, names: list[str], host_name: str, need: int, clue_s: int = 120, guess_s: int = 180
 ):
     """The lobby card: state, host, player count, and the players in join order."""
     count = len(names)
@@ -211,8 +209,8 @@ def turn_text(game, turn, giver_id: int) -> str:
     """The message that opens a turn. It is the only one that pings, and only the clue giver."""
     return (
         f"{turn_head(game, turn)}\n"
-        f"<@{giver_id}>, you give the clue. Press **Show my target** to see the secret number, "
-        "then **Write clue**.\n"
+        f"<@{giver_id}>, you give the clue. Press **Write clue** to see the secret number and "
+        "write your clue.\n"
         f"Clue due {when(turn['clue_deadline_at'])}."
     )
 
@@ -232,16 +230,15 @@ def turn_done_text(game, turn, giver_name: str, why: str) -> str:
     return f"{turn_head(game, turn)}\n{tail}"
 
 
-def target_text(turn, in_form: bool = False) -> str:
-    """The private text that shows the clue giver their target, in a reply or in the clue form."""
+def target_text(turn) -> str:
+    """The text at the top of the clue form that shows the clue giver their target."""
     left = discord.utils.escape_markdown(turn["left_end"])
     right = discord.utils.escape_markdown(turn["right_end"])
-    ready = "" if in_form else "Press **Write clue** on the turn message when you're ready. "
     return (
         f"🎯 Your target is **{turn['target']}**.\n"
         f"### {scale_of(turn)}\n"
         f"1 is fully {left}, 100 is fully {right}.\n"
-        f"{ready}No digits allowed. Clue due {when(turn['clue_deadline_at'])}."
+        f"No digits allowed. Clue due {when(turn['clue_deadline_at'])}."
     )
 
 
@@ -459,7 +456,7 @@ def status_lines(
             )
             if place == "giver":
                 lines.append(
-                    "It's your turn to give the clue. Press **Show my target** on the turn message."
+                    "It's your turn to give the clue. Press **Write clue** on the turn message."
                 )
         else:
             lines.append(f"**{giver}**'s clue: **{clue_of(turn)}**")
@@ -689,18 +686,6 @@ async def open_next_turn(bot, game, turn) -> bool:
     await repo.set_turn_message(turn["id"], message.id)
     log.info("spectrum game %s: turn %s opened", game["id"], turn["id"])
     return True
-
-
-async def show_target(bot, turn_id: int, user_id: int) -> str:
-    """The private reply to Show my target: the number for the clue giver, a refusal otherwise."""
-    ctx = await context(bot).repo.turn_context(turn_id, user_id)
-    problem = target_problem(ctx)
-    if problem == NOT_YOUR_TARGET:
-        name = await display_name(bot, ctx["guild_id"], ctx["giver_user_id"])
-        return problem.format(giver=safe(name))
-    if problem:
-        return problem
-    return target_text(ctx)
 
 
 async def submit_clue(bot, turn_id: int, user_id: int, raw: str) -> str:

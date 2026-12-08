@@ -57,7 +57,8 @@ async def test_button_rules(bot):
     game, _ = await lobby(bot)
     click = interaction_for(bot, 99)
     await handle_lobby_click(click, "rules", game["id"])
-    assert reply_of(click) == flow.rules_text(game, 120, 120, 3)
+    assert reply_of(click) == flow.rules_text(game, 120, 180, 3)
+    assert "or after 3 minutes." in reply_of(click)
     assert click.response.send_message.await_args.kwargs["ephemeral"] is True
 
 

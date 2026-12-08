@@ -1,9 +1,9 @@
-"""The turn message buttons, both pop-ups, and the handler that saves a submitted pop-up.
+"""The Write clue button, both pop-ups, and the handler that saves a submitted pop-up.
 
-Show my target and Write clue sit on the public turn message; their custom_ids carry the turn
-id, so they survive a restart. A pop-up is never kept in memory: every submit is read from the
-raw interaction by ``handle_submit``, so one opened before a restart can still be submitted
-after it.
+Write clue sits on the public turn message; its custom_id carries the turn id, so it survives
+a restart. The clue giver sees the target only inside the clue pop-up. A pop-up is never kept
+in memory: every submit is read from the raw interaction by ``handle_submit``, so one opened
+before a restart can still be submitted after it.
 """
 
 from __future__ import annotations
@@ -21,7 +21,6 @@ from .services.rules import CLUE_LIMIT, clue_submit_problem
 from .services.scales import Scale, scale_text
 
 log = logging.getLogger(__name__)
-TARGET_TEMPLATE = re.compile(r"spectrum:target:(?P<turn>[0-9]+)")
 WRITE_TEMPLATE = re.compile(r"spectrum:writeclue:(?P<turn>[0-9]+)")
 SUBMIT = re.compile(r"spectrum:(?P<kind>clueform|guessform):(?P<turn>[0-9]+)")
 CLUE_TITLE = "Spectrum: your clue"
@@ -29,10 +28,6 @@ GUESS_TITLE = "Spectrum: your guess"
 CLUE_INPUT = "clue"
 GUESS_INPUT = "guess"
 DESCRIPTION_LIMIT = 100
-
-
-def target_custom_id(turn_id: int) -> str:
-    return f"spectrum:target:{turn_id}"
 
 
 def write_custom_id(turn_id: int) -> str:
@@ -45,28 +40,6 @@ def clue_form_id(turn_id: int) -> str:
 
 def guess_form_id(turn_id: int) -> str:
     return f"spectrum:guessform:{turn_id}"
-
-
-class TargetButton(discord.ui.DynamicItem[discord.ui.Button], template=TARGET_TEMPLATE):
-    def __init__(self, turn_id: int):
-        super().__init__(
-            discord.ui.Button(
-                custom_id=target_custom_id(turn_id),
-                label="Show my target",
-                emoji="🎯",
-                style=discord.ButtonStyle.primary,
-            )
-        )
-        self.turn_id = turn_id
-
-    @classmethod
-    async def from_custom_id(
-        cls, interaction: discord.Interaction, item: discord.ui.Button, match: re.Match[str], /
-    ):
-        return cls(int(match["turn"]))
-
-    async def callback(self, interaction: discord.Interaction) -> None:
-        await handle_target_click(interaction, self.turn_id)
 
 
 class WriteClueButton(discord.ui.DynamicItem[discord.ui.Button], template=WRITE_TEMPLATE):
@@ -93,7 +66,6 @@ class WriteClueButton(discord.ui.DynamicItem[discord.ui.Button], template=WRITE_
 
 def turn_view(turn_id: int) -> discord.ui.View:
     view = discord.ui.View(timeout=None)
-    view.add_item(TargetButton(turn_id))
     view.add_item(WriteClueButton(turn_id))
     return view
 
@@ -113,7 +85,7 @@ def clue_modal(turn) -> discord.ui.Modal:
     modal = discord.ui.Modal(
         title=CLUE_TITLE, custom_id=clue_form_id(turn["turn_id"]), timeout=None
     )
-    modal.add_item(discord.ui.TextDisplay(flow.target_text(turn, in_form=True)))
+    modal.add_item(discord.ui.TextDisplay(flow.target_text(turn)))
     modal.add_item(
         discord.ui.Label(
             text="Your clue (no digits)",
@@ -168,16 +140,6 @@ async def open_modal(interaction: discord.Interaction, modal: discord.ui.Modal, 
             turn_id,
             e,
         )
-
-
-async def handle_target_click(interaction: discord.Interaction, turn_id: int) -> None:
-    """Show the clue giver their target privately. Anyone else gets a private refusal."""
-    try:
-        await interaction.response.defer(ephemeral=True)
-        text = await flow.show_target(interaction.client, turn_id, interaction.user.id)
-        await respond(interaction, text)
-    except GameError as e:
-        await respond(interaction, describe_error(e) or "That didn't work.")
 
 
 async def handle_write_click(interaction: discord.Interaction, turn_id: int) -> None:

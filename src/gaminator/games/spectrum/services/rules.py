@@ -15,13 +15,10 @@ CLUE_LIMIT = 80
 IDLE_TO_STOP = 2
 ABANDONED_TO_STOP = 3
 GAME_OVER = "That game is over."
-TURN_OVER = "That turn is over."
 LEFT = "You've left the game."
 CLUE_OVER = "The clue step for that turn is over."
 GUESS_OVER = "Guessing for that turn has closed."
 NOT_GIVER = "Only the clue giver can write the clue."
-NOT_YOUR_TARGET = "Only **{giver}** can see the target. Hang on for their clue."
-CLUE_IS_IN = "Your clue is in. The target stays secret until the reveal."
 NOT_PLAYING = "Only players in this game can guess. Join with `/gaminator spectrum join`."
 JOINED_LATE = "You joined after this clue. You can guess from the next one."
 NO_DIGITS = "Clues can't contain digits. Describe it in words instead."
@@ -62,12 +59,12 @@ def clue_problem(text: str) -> str | None:
 
 
 def parse_guess(text: str) -> int | None:
-    """A guess typed as plain digits, from 1 to 100. None for anything else."""
+    """A guess typed as plain digits, from 1 to 100. A typed 0 counts as 1. None otherwise."""
     digits = text.strip()
     if not digits or not digits.isascii() or not digits.isdecimal():
         return None
-    value = int(digits)
-    return value if 1 <= value <= 100 else None
+    value = max(1, int(digits))
+    return value if value <= 100 else None
 
 
 def guess_points(guess: int, target: int) -> int:
@@ -79,22 +76,6 @@ def giver_points(scores: Sequence[int]) -> int:
     if not scores:
         return 0
     return (2 * sum(scores) + len(scores)) // (2 * len(scores))
-
-
-def target_problem(ctx) -> str | None:
-    """Why this user can't see the target, or None. ``ctx`` is the repo's turn_context row.
-
-    NOT_YOUR_TARGET comes back with its ``{giver}`` placeholder for the caller to fill in.
-    """
-    if ctx is None or ctx["status"] == "finished":
-        return GAME_OVER
-    if ctx["closed_at"]:
-        return TURN_OVER
-    if ctx["player_id"] is None or ctx["player_id"] != ctx["giver_id"]:
-        return NOT_YOUR_TARGET
-    if ctx["clue"] is not None:
-        return CLUE_IS_IN
-    return None
 
 
 def clue_submit_problem(ctx) -> str | None:

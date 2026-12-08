@@ -512,11 +512,9 @@ the card shows it finished and the buttons are removed. The buttons survive a bo
 A round is one turn per player, in a random order. Every turn has a new scale and a new target.
 
 **The clue.** The bot posts the scale and pings the clue giver. Nobody else is pinged, on this
-message or any other. The turn message has two buttons, and both only work for the clue giver:
-
-- **Show my target** shows them the secret number privately. It shows the same number every
-  time, also after a bot restart.
-- **Write clue** opens a private form that shows the target again and takes the clue.
+message or any other. The turn message has a **Write clue** button that only works for the
+clue giver. It opens a private form that shows the secret number and takes the clue. The form
+shows the same number every time, also after a bot restart.
 
 A clue can be up to 80 characters and can't contain digits. A clue with a digit is refused and
 shown back to the clue giver, who presses Write clue again. Number words and hints like "almost
@@ -525,9 +523,10 @@ final once it is in. If no clue comes within 2 minutes, the turn is skipped and 
 
 **Guessing.** The bot posts the clue with a **Guess** button. Talk it over in the channel, then
 press Guess and enter a whole number from 1 (fully the left end) to 100 (fully the right end).
-Guesses stay hidden until the reveal, and you can press Guess again to change yours until the
-turn closes. The message shows how many guesses are in. The turn closes when everyone has
-guessed or after 2 minutes, whichever comes first. The clue giver sits the guess out.
+A 0 counts as 1. Guesses stay hidden until the reveal, and you can press Guess again to change
+yours until the turn closes. The message shows how many guesses are in. The turn closes when
+everyone has guessed or after 3 minutes, whichever comes first. The clue giver sits the guess
+out.
 
 **The reveal.** The bot posts "The guesses are in. The target is...", waits 3 seconds, and then
 posts the target and every guess by name, in order along the scale, with the points for each
@@ -606,7 +605,7 @@ with a warning in the log. To use your own scales, set `SPECTRUM_SCALES_FILE` to
 this format. A file that can't be read, or has no usable scales, is ignored and the built-in
 deck is used. A scale is not repeated within a game unless the deck runs out.
 `SPECTRUM_CLUE_SECONDS` changes the 2 minutes to write a clue (minimum 30 seconds), and
-`SPECTRUM_GUESS_SECONDS` changes the 2 minutes to guess (minimum 20 seconds).
+`SPECTRUM_GUESS_SECONDS` changes the 3 minutes to guess (minimum 20 seconds).
 
 ### Commands
 
@@ -863,8 +862,8 @@ src/gaminator/
       scales.yaml, services/scales.py     the scale deck and loader
       services/rules.py                   clue and guess checks, scoring, standings
       services/game.py                    text, the lobby card, turns, reveals, ending
-      turn.py                             the Show my target and Write clue buttons, both
-                                          pop-ups and their submit handler
+      turn.py                             the Write clue button, both pop-ups and their
+                                          submit handler
       guess.py                            the Guess button
       lobby.py                            the lobby buttons
       events.py                           the sweep, and the pop-up listener

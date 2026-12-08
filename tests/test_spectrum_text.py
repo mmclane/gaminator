@@ -51,6 +51,20 @@ def test_rules_text():
     assert "—" not in text
 
 
+def test_how_it_works_default_times():
+    for game in (OPEN, GAME, {**GAME, "max_rounds": 5}):
+        text = flow.how_it_works(game)
+        assert "everyone has guessed or after 3 minutes." in text
+        assert "not given within 2 minutes skips the turn." in text
+        assert len(text) < 1024
+        assert text == flow.how_it_works(game, 120, 180, 3)
+        assert flow.rules_text(game) == "## 🌈 How Spectrum works\n" + text
+        assert "Show my target" not in text
+    embed = flow.lobby_embed(OPEN, ["U11"], "U11", 3)
+    assert embed.fields[0].value == flow.how_it_works(OPEN)
+    assert len(embed.fields[0].value) < 1024
+
+
 def test_turn_text():
     text = flow.turn_text(GAME, turn(), 11)
     assert text.split("\n") == [
@@ -58,8 +72,8 @@ def test_turn_text():
         "## 🌈 Turn 2 of 4 (round 1 of 2)",
         f"### {SCALE}",
         (
-            "<@11>, you give the clue. Press **Show my target** to see the secret number, "
-            "then **Write clue**."
+            "<@11>, you give the clue. Press **Write clue** to see the secret number and "
+            "write your clue."
         ),
         f"Clue due {STAMP}.",
     ]
@@ -88,10 +102,7 @@ def test_target_text():
         "🎯 Your target is **73**.",
         f"### {SCALE}",
         "1 is fully Tiny hiccup, 100 is fully Total disaster.",
-        (
-            "Press **Write clue** on the turn message when you're ready. No digits allowed. "
-            f"Clue due {STAMP}."
-        ),
+        f"No digits allowed. Clue due {STAMP}.",
     ]
     escaped = flow.target_text(turn(left_end="*soft*", right_end="snake_case"))
     assert "### \\*soft\\* ↔ snake\\_case" in escaped
@@ -319,7 +330,7 @@ def test_lobby_embed():
     never = flow.lobby_embed({**OPEN, "status": "finished"}, [], "U11", 3)
     assert never.title == "🏁 Friday: cancelled"
     for game in (OPEN, GAME, {**GAME, "max_rounds": 5}):
-        for clue_s, guess_s in ((120, 120), (45, 25), (3600, 3600)):
+        for clue_s, guess_s in ((120, 180), (120, 120), (45, 25), (3600, 3600)):
             assert len(flow.how_it_works(game, clue_s, guess_s, 12)) < 1024
 
 

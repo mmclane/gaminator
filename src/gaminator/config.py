@@ -58,7 +58,7 @@ class Settings:
             fiftyfifty_vote_seconds=max(10, int(os.environ.get("FIFTYFIFTY_VOTE_SECONDS", "60"))),
             spectrum_scales_file=os.environ.get("SPECTRUM_SCALES_FILE", "spectrum_scales.yaml"),
             spectrum_clue_seconds=max(30, int(os.environ.get("SPECTRUM_CLUE_SECONDS", "120"))),
-            spectrum_guess_seconds=max(20, int(os.environ.get("SPECTRUM_GUESS_SECONDS", "120"))),
+            spectrum_guess_seconds=max(20, int(os.environ.get("SPECTRUM_GUESS_SECONDS", "180"))),
             headlines_questions_file=os.environ.get(
                 "HEADLINES_QUESTIONS_FILE", "headlines_questions.yaml"
             ),

@@ -10,9 +10,11 @@ from spectrum_fakes import (
     CHANNEL_ID,
     add_card,
     card_names,
+    click_for,
     interaction_for,
     make_bot,
     play_to_guessing,
+    reply_of,
     submit_for,
 )
 
@@ -22,7 +24,11 @@ from gaminator.games.spectrum.commands.group import require_host_or_admin
 from gaminator.games.spectrum.guess import GuessButton
 from gaminator.games.spectrum.services import game as flow
 from gaminator.games.spectrum.services.rules import GIVER_SITS_OUT, JOINED_LATE
-from gaminator.games.spectrum.turn import TargetButton, WriteClueButton, handle_submit
+from gaminator.games.spectrum.turn import (
+    WriteClueButton,
+    handle_submit,
+    handle_write_click,
+)
 
 FOUR = (11, 12, 13, 14)
 DRUM = flow.drumroll_text()
@@ -158,7 +164,8 @@ async def test_turn_post_pings_only_giver(db):
     assert len(pinging) == 3
     givers = [t["giver_user_id"] for t in await turns_of(bot, game)]
     for message, giver in zip(pinging, givers, strict=True):
-        assert isinstance(message.kwargs["view"].children[0], TargetButton)
+        (button,) = message.kwargs["view"].children
+        assert isinstance(button, WriteClueButton)
         allowed = message.kwargs["allowed_mentions"]
         assert [user.id for user in allowed.users] == [giver]
         assert allowed.everyone is False and allowed.roles is False
@@ -177,16 +184,16 @@ async def test_turn_post_pings_only_giver(db):
                 assert edit["allowed_mentions"] is NO_MENTIONS
 
 
-async def test_turn_message_has_both_buttons(bot):
+async def test_turn_message_has_only_write_clue(bot):
     game = await running(bot)
     turn = await current(bot, game)
     view = message_of(bot, turn["turn_message_id"]).view
-    assert [type(c) for c in view.children] == [TargetButton, WriteClueButton]
-    assert [c.item.label for c in view.children] == ["Show my target", "Write clue"]
-    assert [c.item.custom_id for c in view.children] == [
-        f"spectrum:target:{turn['id']}",
-        f"spectrum:writeclue:{turn['id']}",
-    ]
+    assert [type(c) for c in view.children] == [WriteClueButton]
+    assert [c.item.label for c in view.children] == ["Write clue"]
+    assert [c.item.custom_id for c in view.children] == [f"spectrum:writeclue:{turn['id']}"]
+    posted = message_of(bot, turn["turn_message_id"]).sent
+    assert "Press **Write clue** to see the secret number and write your clue." in posted
+    assert "Show my target" not in everything_public(bot)
     assert view.timeout is None
 
 
@@ -528,7 +535,10 @@ async def test_end_during_clue_abandons_turn(bot):
     assert "is over after 0 rounds (ended by U11)." in recap and "Nobody scored." in recap
     assert not reveals(bot)
     assert "97" not in everything_public(bot)
-    assert await flow.show_target(bot, turn["id"], turn["giver_user_id"]) == "That game is over."
+    click = click_for(bot, turn["giver_user_id"])
+    await handle_write_click(click, turn["id"])
+    click.response.send_modal.assert_not_awaited()
+    assert reply_of(click) == "That game is over."
 
 
 async def test_double_finish_one_recap(bot):
@@ -886,7 +896,13 @@ async def test_target_never_in_channel_before_reveal(bot):
     game = await running(bot)
     await set_targets(bot, 97)
     turn = await current(bot, game)
-    assert "**97**" in await flow.show_target(bot, turn["id"], turn["giver_user_id"])
+    click = click_for(bot, turn["giver_user_id"])
+    await handle_write_click(click, turn["id"])
+    (form,) = click.response.send_modal.await_args.args
+    assert "**97**" in form.children[0].content
+    assert "97" not in everything_public(bot)
+    for uid in (11, 12, 13, 99):
+        assert "97" not in STAMPS.sub("", await flow.status_reply(bot, game, uid))
     turn = await play_to_guessing(bot, game)
     one, two = await others(bot, game, turn)
     await flow.join_game(bot, game, 14)
@@ -944,7 +960,7 @@ async def test_status_during_the_clue_step(bot):
     assert mine[2].startswith("🌈 **Turn 1 of 3** (round 1 of 1): left ")
     assert mine[3].startswith(f"**U{giver}** is writing the clue. Clue due <t:")
     assert mine[4:] == [
-        "It's your turn to give the clue. Press **Show my target** on the turn message."
+        "It's your turn to give the clue. Press **Write clue** on the turn message."
     ]
     theirs = (await flow.status_reply(bot, game, waiting)).split("\n")
     assert theirs[:4] == mine[:4]

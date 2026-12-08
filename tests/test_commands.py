@@ -176,14 +176,14 @@ async def test_spectrum_subgroup():
         }
         assert len(spectrum.commands) <= 25
         registered = {item.__name__ for item in bot.add_dynamic_items.call_args.args}
-        assert registered == {"LobbyButton", "TargetButton", "WriteClueButton", "GuessButton"}
+        assert registered == {"LobbyButton", "WriteClueButton", "GuessButton"}
         rounds = next(c for c in spectrum.commands if c.name == "start").parameters[0]
         assert (rounds.min_value, rounds.max_value, rounds.default) == (1, 5, 1)
     finally:
         await spectrum_commands.teardown(bot)
     assert names(gaminator) == {"games"}
     removed = {item.__name__ for item in bot.remove_dynamic_items.call_args.args}
-    assert removed == {"LobbyButton", "TargetButton", "WriteClueButton", "GuessButton"}
+    assert removed == {"LobbyButton", "WriteClueButton", "GuessButton"}
 
 
 async def test_headlines_subgroup():

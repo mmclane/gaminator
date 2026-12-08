@@ -48,7 +48,7 @@ class RecordingChannel(FakeChannel):
         return message
 
 
-def make_bot(db, min_players=None, clue_seconds=120, guess_seconds=120):
+def make_bot(db, min_players=None, clue_seconds=120, guess_seconds=180):
     """A fake bot. Building one also turns off the pause before a reveal."""
     flow.REVEAL_PAUSE = 0
     channel = RecordingChannel()

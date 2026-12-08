@@ -166,7 +166,6 @@ def test_custom_ids_do_not_collide():
         mostlikely_lobby.TEMPLATE,
         mostlikely_vote.TEMPLATE,
         spectrum_lobby.TEMPLATE,
-        spectrum_turn.TARGET_TEMPLATE,
         spectrum_turn.WRITE_TEMPLATE,
         spectrum_turn.SUBMIT,
         spectrum_guess.TEMPLATE,

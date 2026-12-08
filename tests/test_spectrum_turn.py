@@ -47,7 +47,6 @@ from gaminator.games.spectrum.turn import (
     guess_form_id,
     guess_modal,
     handle_submit,
-    handle_target_click,
     handle_write_click,
     value_from_submit,
 )
@@ -118,7 +117,6 @@ def is_private(interaction):
 def test_custom_ids_do_not_collide():
     ids = {
         "lobby": lobby.lobby_custom_id("join", 5),
-        "target": turn.target_custom_id(5),
         "write": turn.write_custom_id(5),
         "guess": guess.guess_custom_id(5),
         "clueform": turn.clue_form_id(5),
@@ -126,7 +124,6 @@ def test_custom_ids_do_not_collide():
     }
     templates = {
         "lobby": lobby.TEMPLATE,
-        "target": turn.TARGET_TEMPLATE,
         "write": turn.WRITE_TEMPLATE,
         "guess": guess.TEMPLATE,
     }
@@ -158,7 +155,8 @@ def test_custom_ids_do_not_collide():
     for template in (*templates.values(), turn.SUBMIT):
         for custom_id in theirs:
             assert template.fullmatch(custom_id) is None, (template.pattern, custom_id)
-    assert turn.TARGET_TEMPLATE.fullmatch("spectrum:target:12")["turn"] == "12"
+    for template in (*templates.values(), turn.SUBMIT):
+        assert template.fullmatch("spectrum:target:12") is None, template.pattern
     assert turn.WRITE_TEMPLATE.fullmatch("spectrum:writeclue:12")["turn"] == "12"
     assert guess.TEMPLATE.fullmatch("spectrum:guess:12")["turn"] == "12"
     assert guess.TEMPLATE.fullmatch("spectrum:guess:12:a") is None
@@ -170,7 +168,6 @@ def test_custom_ids_do_not_collide():
 
 async def test_buttons_rebuild_from_custom_ids(bot):
     for cls, template, custom_id in (
-        (turn.TargetButton, turn.TARGET_TEMPLATE, "spectrum:target:42"),
         (turn.WriteClueButton, turn.WRITE_TEMPLATE, "spectrum:writeclue:42"),
         (GuessButton, guess.TEMPLATE, "spectrum:guess:42"),
     ):
@@ -180,32 +177,55 @@ async def test_buttons_rebuild_from_custom_ids(bot):
     assert [c.item.label for c in guess.guess_view(42).children] == ["Guess"]
 
 
-async def test_target_button_giver_sees_target(bot):
+def form_of(click):
+    """The target text and the label description of the clue pop-up a click was answered with."""
+    click.response.send_modal.assert_awaited_once()
+    (modal,) = click.response.send_modal.await_args.args
+    display, label = modal.children
+    return display.content, label.description
+
+
+async def test_turn_view_has_only_write_clue(bot):
+    _, open_turn = await running(bot)
+    posted = message_of(bot, open_turn["turn_message_id"]).view
+    for view in (turn.turn_view(open_turn["id"]), posted):
+        (button,) = view.children
+        assert type(button) is turn.WriteClueButton
+        assert button.item.label == "Write clue"
+        assert button.item.custom_id == f"spectrum:writeclue:{open_turn['id']}"
+        assert view.timeout is None
+    assert not hasattr(turn, "TargetButton") and not hasattr(turn, "handle_target_click")
+
+
+async def test_write_clue_giver_sees_target_in_form_only(bot):
     _, open_turn = await running(bot)
     click = click_for(bot, open_turn["giver_user_id"])
-    await handle_target_click(click, open_turn["id"])
-    click.response.defer.assert_awaited_once_with(ephemeral=True)
-    click.response.send_modal.assert_not_awaited()
-    assert is_private(click)
+    await handle_write_click(click, open_turn["id"])
+    shown, hint = form_of(click)
     ctx = await bot.repo.turn_context(open_turn["id"], open_turn["giver_user_id"])
-    assert reply_of(click) == flow.target_text(ctx)
-    assert reply_of(click).startswith("🎯 Your target is **97**.")
+    assert shown == flow.target_text(ctx)
+    assert shown.startswith("🎯 Your target is **97**.")
+    assert hint.startswith("Target 97: ")
+    click.response.send_message.assert_not_awaited()
+    click.followup.send.assert_not_awaited()
     assert "97" not in everything_public(bot)
 
 
-async def test_target_button_others_refused(bot):
+async def test_write_clue_others_refused_privately(bot):
     game, open_turn = await running(bot)
     giver = open_turn["giver_user_id"]
     for uid in (*await others(bot, game, open_turn), 99):
         click = click_for(bot, uid)
-        await handle_target_click(click, open_turn["id"])
-        click.response.defer.assert_awaited_once_with(ephemeral=True)
+        await handle_write_click(click, open_turn["id"])
+        click.response.send_modal.assert_not_awaited()
         assert is_private(click)
-        assert reply_of(click) == f"Only **U{giver}** can see the target. Hang on for their clue."
+        assert reply_of(click) == "Only the clue giver can write the clue."
         assert "97" not in reply_of(click)
     missing = click_for(bot, giver)
-    await handle_target_click(missing, 9999)
+    await handle_write_click(missing, 9999)
+    missing.response.send_modal.assert_not_awaited()
     assert reply_of(missing) == "That game is over." and is_private(missing)
+    assert "97" not in everything_public(bot)
 
 
 async def test_target_same_after_new_bot(bot):
@@ -213,44 +233,77 @@ async def test_target_same_after_new_bot(bot):
     giver = open_turn["giver_user_id"]
     async with bot.repo.db.transaction() as conn:
         await conn.execute("UPDATE spectrum_turns SET target = 23 WHERE id = ?", (open_turn["id"],))
-    first = await flow.show_target(bot, open_turn["id"], giver)
-    assert "Your target is **23**." in first
-    assert await flow.show_target(bot, open_turn["id"], giver) == first
+    click = click_for(bot, giver)
+    await handle_write_click(click, open_turn["id"])
+    first = form_of(click)
+    assert "Your target is **23**." in first[0] and first[1].startswith("Target 23: ")
+    again = click_for(bot, giver)
+    await handle_write_click(again, open_turn["id"])
+    assert form_of(again) == first
     restarted = make_bot(bot.repo.db)
     assert restarted.repo is not bot.repo
-    assert await flow.show_target(restarted, open_turn["id"], giver) == first
-    click = click_for(restarted, giver)
-    await handle_target_click(click, open_turn["id"])
-    assert reply_of(click) == first
+    after = click_for(restarted, giver)
+    await handle_write_click(after, open_turn["id"])
+    assert form_of(after) == first
+    button = await turn.WriteClueButton.from_custom_id(
+        MagicMock(),
+        MagicMock(),
+        turn.WRITE_TEMPLATE.fullmatch(turn.write_custom_id(open_turn["id"])),
+    )
+    rebuilt = click_for(restarted, giver)
+    await button.callback(rebuilt)
+    assert form_of(rebuilt) == first
 
 
-async def test_target_button_after_clue(bot):
+async def test_write_clue_after_clue_or_close(bot):
     game, open_turn = await running(bot)
     giver = open_turn["giver_user_id"]
     await play_to_guessing(bot, game)
     click = click_for(bot, giver)
-    await handle_target_click(click, open_turn["id"])
-    assert reply_of(click) == "Your clue is in. The target stays secret until the reveal."
+    await handle_write_click(click, open_turn["id"])
+    click.response.send_modal.assert_not_awaited()
+    assert reply_of(click) == CLUE_OVER == "The clue step for that turn is over."
     assert is_private(click)
     await bot.repo.close_turn(open_turn["id"], "revealed")
     closed = click_for(bot, giver)
-    await handle_target_click(closed, open_turn["id"])
-    assert reply_of(closed) == "That turn is over."
+    await handle_write_click(closed, open_turn["id"])
+    closed.response.send_modal.assert_not_awaited()
+    assert reply_of(closed) == CLUE_OVER and is_private(closed)
+
+
+async def test_write_clue_after_skipped_turn(db):
+    bot = make_bot(db, clue_seconds=0)
+    _, open_turn = await running(bot)
+    assert await flow.close_overdue(bot) == 1
+    click = click_for(bot, open_turn["giver_user_id"])
+    await handle_write_click(click, open_turn["id"])
+    click.response.send_modal.assert_not_awaited()
+    assert reply_of(click) == CLUE_OVER and is_private(click)
+    assert "97" not in reply_of(click) and "97" not in everything_public(bot)
 
 
 async def test_target_never_in_channel_before_reveal(bot):
     game, open_turn = await running(bot)
     giver = open_turn["giver_user_id"]
     one, two = await others(bot, game, open_turn)
-    await handle_target_click(click_for(bot, giver), open_turn["id"])
-    await handle_target_click(click_for(bot, one), open_turn["id"])
+
+    async def nothing_leaks():
+        assert "97" not in everything_public(bot)
+        for uid in (giver, one, two, 99):
+            assert "97" not in STAMPS.sub("", await flow.status_reply(bot, game, uid))
+
+    await nothing_leaks()
     await handle_write_click(click_for(bot, giver), open_turn["id"])
+    await handle_write_click(click_for(bot, one), open_turn["id"])
+    await nothing_leaks()
     await handle_submit(clue_submit(bot, giver, open_turn, "seventy 7"))
     await handle_submit(clue_submit(bot, giver, open_turn, "rain at a picnic"))
+    await handle_write_click(click_for(bot, giver), open_turn["id"])
     await handle_guess_click(click_for(bot, one), open_turn["id"])
     await handle_submit(guess_submit(bot, one, open_turn, "81"))
+    await nothing_leaks()
     shown = everything_public(bot)
-    assert "97" not in shown and "81" not in shown and "rain at a picnic" in shown
+    assert "81" not in shown and "rain at a picnic" in shown
     await handle_submit(guess_submit(bot, two, open_turn, "82"))
     assert "## 🎯 The target was 97" in everything_public(bot)
 
@@ -260,7 +313,8 @@ async def test_target_never_logged(bot, caplog):
         game, open_turn = await running(bot)
         giver = open_turn["giver_user_id"]
         one, two = await others(bot, game, open_turn)
-        await handle_target_click(click_for(bot, giver), open_turn["id"])
+        await handle_write_click(click_for(bot, giver), open_turn["id"])
+        await handle_write_click(click_for(bot, one), open_turn["id"])
         await handle_submit(clue_submit(bot, giver, open_turn, "seventy 7"))
         await handle_submit(clue_submit(bot, giver, open_turn, "soggy sandwiches"))
         await handle_submit(guess_submit(bot, one, open_turn, "81"))
@@ -286,7 +340,7 @@ async def test_write_clue_opens_modal(bot):
     display, label = modal.children
     assert isinstance(display, discord.ui.TextDisplay)
     ctx = await bot.repo.turn_context(open_turn["id"], giver)
-    assert display.content == flow.target_text(ctx, in_form=True) and "**97**" in display.content
+    assert display.content == flow.target_text(ctx) and "**97**" in display.content
     assert "Press **Write clue**" not in display.content
     assert label.text == "Your clue (no digits)" and len(label.text) <= 45
     ends = f"1 = {open_turn['left_end']}, 100 = {open_turn['right_end']}"
@@ -725,12 +779,42 @@ async def test_guess_submit_bad_number(bot):
     game, open_turn = await running(bot)
     open_turn = await play_to_guessing(bot, game)
     one, _ = await others(bot, game, open_turn)
-    for raw in ("abc", "150", "0", "4.5", "-3", "٤٢", "", None):
+    for raw in ("abc", "150", "101", "4.5", "-3", "-0", "٤٢", "", None):
         submit = guess_submit(bot, one, open_turn, raw)
         assert await handle_submit(submit)
         assert reply_of(submit) == BAD_GUESS and is_private(submit)
     assert (await bot.repo.turn_context(open_turn["id"], one))["my_guess"] is None
     assert "0/2 guesses in." in message_of(bot, open_turn["guess_message_id"]).content
+
+
+@pytest.mark.parametrize(("target", "points"), [(1, 100), (4, 91)])
+async def test_guess_zero_counts_as_one(bot, target, points):
+    game, open_turn = await running(bot)
+    async with bot.repo.db.transaction() as conn:
+        await conn.execute("UPDATE spectrum_turns SET target = ?", (target,))
+    open_turn = await play_to_guessing(bot, game)
+    giver = open_turn["giver_user_id"]
+    one, two = await others(bot, game, open_turn)
+    saved = "Your guess is **1**. You can change it until the turn closes."
+    for raw in ("0", " 0 ", "00", "000"):
+        submit = guess_submit(bot, one, open_turn, raw)
+        assert await handle_submit(submit)
+        assert reply_of(submit) == saved and is_private(submit), raw
+        assert (await bot.repo.turn_context(open_turn["id"], one))["my_guess"] == 1
+    assert "1/2 guesses in." in message_of(bot, open_turn["guess_message_id"]).content
+    assert "**1**" in await flow.status_reply(bot, game, one)
+    again = click_for(bot, one)
+    await handle_guess_click(again, open_turn["id"])
+    assert again.response.send_modal.await_args.args[0].children[1].component.default == "1"
+    last = guess_submit(bot, two, open_turn, "0", layout="row")
+    assert await handle_submit(last)
+    assert reply_of(last) == saved
+    assert sorted(g["value"] for g in await bot.repo.turn_guesses(open_turn["id"])) == [1, 1]
+    reveal = next(t for t in bot.channel.texts if "## 🎯 The target was" in t).split("\n")
+    assert reveal[1] == f"## 🎯 The target was {target}"
+    assert f"`  1` **U{one}**: {points}" in reveal and f"`  1` **U{two}**: {points}" in reveal
+    assert reveal[-1] == (f"**U{giver}** scores **{points}** for the clue, the guessers' average.")
+    assert not any(line.startswith("`  0`") for line in reveal)
 
 
 async def test_guess_submit_after_close(db):

@@ -14,7 +14,6 @@ from gaminator.games.spectrum.services.rules import (
     LEFT,
     NO_DIGITS,
     NOT_GIVER,
-    NOT_YOUR_TARGET,
     ScoredTurn,
     Standing,
     clean_clue,
@@ -32,7 +31,6 @@ from gaminator.games.spectrum.services.rules import (
     parse_guess,
     round_without_clue,
     standings,
-    target_problem,
     too_few_to_continue,
     unguessed_streak,
 )
@@ -97,6 +95,8 @@ def test_next_host():
         (73, 40, 1),
         (73, 39, 0),
         (1, 100, 0),
+        (1, 1, 100),
+        (4, 1, 91),
     ],
 )
 def test_guess_points(target, guess, points):
@@ -134,23 +134,18 @@ def test_parse_guess():
     assert parse_guess(" 7 ") == 7
     assert parse_guess("042") == 42
     assert parse_guess("1") == 1 and parse_guess("100") == 100
-    for bad in ("0", "101", "4.5", "-3", "٤٢", "", "  ", "abc", "4 2", "²"):
+    for zero in ("0", "00", " 0 ", "000"):
+        assert parse_guess(zero) == 1, zero
+    for bad in ("101", "150", "1000", "4.5", "-3", "-0", "-1", "+5", "٤٢", "٠", "", "  "):
         assert parse_guess(bad) is None, bad
-    assert "**Guess** again" in BAD_GUESS
+    for bad in ("abc", "4 2", "²", "0.0", "0x0"):
+        assert parse_guess(bad) is None, bad
+    assert BAD_GUESS == "Enter a whole number from 1 to 100, then press **Guess** again."
 
 
-def test_target_problem():
-    assert target_problem(None) == GAME_OVER
-    assert target_problem(ctx(status="finished")) == GAME_OVER
-    assert target_problem(ctx(closed_at="x")) == "That turn is over."
-    assert target_problem(ctx(player_id=22)) == NOT_YOUR_TARGET
-    assert target_problem(ctx(player_id=None)) == NOT_YOUR_TARGET
-    assert target_problem(ctx(closed_at="x", player_id=22)) == "That turn is over."
-    saved = target_problem(ctx(clue="rain"))
-    assert saved == "Your clue is in. The target stays secret until the reveal."
-    assert target_problem(ctx()) is None
-    named = NOT_YOUR_TARGET.format(giver="Ann")
-    assert named == "Only **Ann** can see the target. Hang on for their clue."
+def test_show_my_target_rules_are_gone():
+    for name in ("target_problem", "NOT_YOUR_TARGET", "TURN_OVER", "CLUE_IS_IN"):
+        assert not hasattr(rules, name), name
 
 
 def test_clue_submit_problem():

@@ -29,7 +29,7 @@ SPEC = GameSpec(
         "a clue; everyone else guesses the number."
     ),
     start_hint="Anyone runs `/gaminator spectrum create`.",
-    players="3 to 12; about 3 minutes a turn",
+    players="3 to 12; about 4 minutes per turn",
     extensions=(
         "gaminator.games.spectrum.commands",
         "gaminator.games.spectrum.events",

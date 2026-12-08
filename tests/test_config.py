@@ -62,7 +62,7 @@ def test_spectrum_defaults(monkeypatch):
     s = settings(monkeypatch)
     assert s.spectrum_scales_file == "spectrum_scales.yaml"
     assert s.spectrum_clue_seconds == 120
-    assert s.spectrum_guess_seconds == 120
+    assert s.spectrum_guess_seconds == 180
 
 
 def test_spectrum_seconds_override_and_clamp(monkeypatch):
@@ -76,6 +76,9 @@ def test_spectrum_seconds_override_and_clamp(monkeypatch):
     assert s.spectrum_clue_seconds == 45 and s.spectrum_guess_seconds == 25
     low = settings(monkeypatch, SPECTRUM_CLUE_SECONDS="5", SPECTRUM_GUESS_SECONDS="5")
     assert low.spectrum_clue_seconds == 30 and low.spectrum_guess_seconds == 20
+    for raw, kept in (("19", 20), ("20", 20), ("21", 21), ("0", 20), ("600", 600)):
+        assert settings(monkeypatch, SPECTRUM_GUESS_SECONDS=raw).spectrum_guess_seconds == kept
+    assert settings(monkeypatch, SPECTRUM_GUESS_SECONDS="25").spectrum_clue_seconds == 120
 
 
 def test_headlines_defaults(monkeypatch):
